@@ -1,0 +1,1197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#060a05">
+<title>FSS — Weston</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--bg:#060a05;--sur:#0d120a;--sur2:#131a0f;--bdr:#1c2616;--acc:#7aab35;--p1:#4a9e5c;--p2:#c49a20;--p3:#b03820;--txt:#c8d4be;--dim:#556045;--wht:#e2ead8;--gold:#d4a820;--red:#8a2020}
+html,body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:15px;line-height:1.5;min-height:100vh;padding-bottom:80px}
+.top{background:var(--sur);border-bottom:2px solid var(--bdr);padding:11px 14px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:200}
+.logo{font-size:15px;font-weight:800;letter-spacing:3px;color:var(--wht);text-transform:uppercase}
+.logo span{color:var(--acc)}
+.top-sub{font-size:9px;color:var(--dim);margin-top:1px}
+.bnav{position:fixed;bottom:0;left:0;right:0;background:var(--sur);border-top:1px solid var(--bdr);display:flex;z-index:200;padding-bottom:env(safe-area-inset-bottom)}
+.bntab{flex:1;background:none;border:none;color:var(--dim);font-size:9px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;padding:9px 2px 7px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px}
+.bntab .icon{font-size:18px;line-height:1}
+.bntab.on{color:var(--acc)}
+.pnl{display:none;padding:12px 14px 16px}.pnl.on{display:block}
+.selectors{background:var(--sur);border-bottom:1px solid var(--bdr);padding:9px 14px;display:flex;flex-direction:column;gap:7px}
+.sel-row{display:flex;gap:5px;align-items:center}
+.sel-lbl{font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--dim);font-weight:700;min-width:40px}
+.pbtn{flex:1;background:var(--sur2);border:1px solid var(--bdr);color:var(--dim);font-size:10px;font-weight:800;text-transform:uppercase;padding:8px 3px;cursor:pointer;border-radius:3px;text-align:center}
+.pbtn.p1.on{background:rgba(74,158,92,.18);color:var(--p1);border-color:var(--p1)}
+.pbtn.p2.on{background:rgba(196,154,32,.18);color:var(--p2);border-color:var(--p2)}
+.pbtn.p3.on{background:rgba(176,56,32,.18);color:var(--p3);border-color:var(--p3)}
+.wbtn{flex:1;background:var(--sur2);border:1px solid var(--bdr);color:var(--dim);font-size:11px;font-weight:700;padding:8px;cursor:pointer;border-radius:3px;text-align:center}
+.wbtn.on{background:rgba(122,171,53,.15);color:var(--acc);border-color:var(--acc)}
+.gtg{background:rgba(212,168,32,.08);border-bottom:1px solid rgba(212,168,32,.2);padding:8px 14px;display:flex;flex-wrap:wrap;gap:3px 14px}
+.gtg-lbl{font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold);font-weight:700;width:100%}
+.gtg-val{font-size:12px;color:var(--txt)}
+.gtg-val b{color:var(--gold)}
+.dtabs{background:var(--sur);border-bottom:1px solid var(--bdr);display:flex;overflow-x:auto;scrollbar-width:none}
+.dtabs::-webkit-scrollbar{display:none}
+.dtab{background:none;border:none;border-bottom:3px solid transparent;color:var(--dim);font-size:11px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;padding:11px 16px;cursor:pointer;white-space:nowrap;flex-shrink:0}
+.dtab.on{color:var(--acc);border-bottom-color:var(--acc)}
+.dpnl{display:none}.dpnl.on{display:block}
+.day-title{font-size:21px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--wht);margin-bottom:2px}
+.day-meta{font-size:11px;color:var(--dim);margin-bottom:12px}
+.sec{margin-bottom:10px}
+.sec-hd{display:flex;align-items:center;justify-content:space-between;padding:11px 13px;border-radius:4px;cursor:pointer;user-select:none}
+.sec-hd.wu{background:rgba(212,168,32,.1);border:1px solid rgba(212,168,32,.22)}
+.sec-hd.wk{background:rgba(122,171,53,.08);border:1px solid rgba(122,171,53,.18)}
+.sec-hd.cd{background:rgba(74,158,92,.08);border:1px solid rgba(74,158,92,.18)}
+.sec-title{font-size:12px;font-weight:800;letter-spacing:1px;text-transform:uppercase}
+.sec-hd.wu .sec-title{color:var(--gold)}
+.sec-hd.wk .sec-title{color:var(--acc)}
+.sec-hd.cd .sec-title{color:var(--p1)}
+.sec-arr{font-size:12px;color:var(--dim);transition:transform .2s;flex-shrink:0}
+.sec-arr.o{transform:rotate(90deg)}
+.sec-body{display:none;border:1px solid var(--bdr);border-radius:0 0 4px 4px;margin-top:-2px;overflow:hidden}
+.sec-body.o{display:block}
+.sec-note{font-size:11px;color:var(--dim);padding:7px 12px;background:var(--sur2);font-style:italic;border-bottom:1px solid var(--bdr)}
+.subsec{font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--dim);font-weight:700;padding:7px 12px 3px;background:var(--sur2);border-bottom:1px solid var(--bdr)}
+.exrow{display:flex;justify-content:space-between;align-items:flex-start;padding:11px 12px;border-bottom:1px solid var(--bdr);gap:10px;background:var(--sur)}
+.exrow:last-child{border-bottom:none}
+.exl{flex:1;min-width:0}
+.exname{font-size:15px;color:var(--wht);font-weight:600;line-height:1.3}
+.exsub{font-size:10px;color:var(--dim);margin-top:2px;line-height:1.4}
+.exr{text-align:right;flex-shrink:0;min-width:72px}
+.exscheme{font-size:14px;font-weight:800;color:var(--acc);white-space:nowrap}
+.exwt{font-size:13px;color:var(--wht);margin-top:2px;white-space:nowrap}
+.grip{display:inline-block;font-size:9px;padding:2px 6px;border-radius:2px;margin-top:3px;font-weight:700}
+.grip-s{background:rgba(74,158,92,.15);color:var(--p1);border:1px solid var(--p1)}
+.grip-m{background:rgba(196,154,32,.15);color:var(--p2);border:1px solid var(--p2)}
+.grip-b{background:rgba(176,56,32,.15);color:var(--p3);border:1px solid var(--p3)}
+.grip-bw{background:rgba(122,171,53,.1);color:var(--acc);border:1px solid var(--acc)}
+.wu-item,.cd-item{display:flex;gap:12px;padding:10px 12px;border-bottom:1px solid var(--bdr);background:var(--sur);align-items:flex-start}
+.wu-item:last-child,.cd-item:last-child{border-bottom:none}
+.wu-dot{width:7px;height:7px;border-radius:50%;background:var(--gold);margin-top:5px;flex-shrink:0}
+.cd-dot{width:7px;height:7px;border-radius:50%;background:var(--p1);margin-top:5px;flex-shrink:0}
+.item-name{font-size:14px;color:var(--wht);font-weight:600}
+.item-detail{font-size:11px;color:var(--dim);margin-top:2px}
+.deload-banner{background:rgba(196,154,32,.08);border:1px solid rgba(196,154,32,.28);padding:9px 12px;border-radius:4px;margin-bottom:12px}
+.dl-title{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--p2);font-weight:800;margin-bottom:2px}
+.dl-text{font-size:12px;color:var(--dim)}
+/* LOG */
+.ctrl-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;align-items:flex-end}
+.ctrl-grp{display:flex;flex-direction:column;gap:4px}
+.lbl{font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--dim);font-weight:700}
+select,input{background:var(--sur2);border:1px solid var(--bdr);color:var(--wht);font-size:13px;padding:7px 10px;border-radius:3px;outline:none;-webkit-appearance:none}
+select:focus,input:focus{border-color:var(--acc)}
+.btn{background:var(--sur2);border:1px solid var(--bdr);color:var(--txt);font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;padding:8px 14px;cursor:pointer;border-radius:3px}
+.btn.primary{background:rgba(122,171,53,.15);border-color:var(--acc);color:var(--acc)}
+.btn.danger{background:rgba(138,32,32,.1);border-color:var(--red);color:var(--red)}
+.alert-box{border-left:3px solid var(--acc);padding:8px 11px;margin-bottom:11px;font-size:12px;background:rgba(122,171,53,.06);border-radius:0 3px 3px 0}
+.alert-title{font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--acc);font-weight:700;margin-bottom:2px}
+.ex-card{background:var(--sur);border:1px solid var(--bdr);margin-bottom:8px;border-radius:3px;overflow:hidden}
+.ex-card-hd{padding:11px 12px;display:flex;justify-content:space-between;align-items:flex-start;cursor:pointer;gap:8px}
+.ec-name{font-size:15px;color:var(--wht);font-weight:600}
+.ec-note{font-size:10px;color:var(--dim);margin-top:2px}
+.ec-target{font-size:11px;color:var(--acc);font-weight:700;text-align:right;white-space:nowrap}
+.ec-status{font-size:9px;padding:3px 8px;border-radius:10px;margin-top:3px;font-weight:700;display:block;text-align:right}
+.st-pend{color:var(--dim);border:1px solid var(--bdr)}
+.st-up{color:var(--gold);background:rgba(212,168,32,.1);border:1px solid var(--gold)}
+.st-hold{color:var(--p2);background:rgba(196,154,32,.1);border:1px solid var(--p2)}
+.st-dn{color:var(--red);background:rgba(138,32,32,.1);border:1px solid var(--red)}
+.ex-card-body{display:none;border-top:1px solid var(--bdr);padding:11px 12px}
+.ex-card-body.o{display:block}
+.set-grid{display:grid;grid-template-columns:38px 1fr 1fr 42px;gap:5px;align-items:center;margin-bottom:5px}
+.set-hdr{font-size:9px;letter-spacing:1px;text-transform:uppercase;color:var(--dim);font-weight:700;text-align:center}
+.set-lbl{font-size:11px;color:var(--dim);font-weight:700}
+.set-inp{width:100%;padding:7px 5px;text-align:center;font-size:13px}
+.set-res{font-size:11px;font-weight:700;text-align:center}
+.res-ok{color:var(--p1)}.res-over{color:var(--gold)}.res-un{color:var(--red)}
+.next-box{background:var(--sur2);border:1px solid var(--bdr);padding:10px 12px;margin-top:10px;border-radius:3px}
+.next-lbl{font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--dim);font-weight:700;margin-bottom:3px}
+.next-top{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px}
+.next-val{font-size:20px;font-weight:800}
+.next-reason{font-size:10px;color:var(--dim);margin-top:2px}
+.override-row{display:flex;gap:6px;align-items:center;margin-top:8px;flex-wrap:wrap}
+/* RECOVERY */
+.mob-item{display:flex;align-items:center;gap:11px;padding:11px 12px;background:var(--sur);border:1px solid var(--bdr);border-radius:3px;cursor:pointer;margin-bottom:5px}
+.mob-item.done{background:rgba(74,158,92,.06);border-color:var(--p1)}
+.mob-cb{width:22px;height:22px;border:2px solid var(--dim);border-radius:4px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800}
+.mob-item.done .mob-cb{background:var(--p1);border-color:var(--p1);color:#000}
+.mob-name{font-size:14px;color:var(--txt);font-weight:500;flex:1}
+.mob-detail{font-size:10px;color:var(--dim);text-align:right}
+/* NUTRITION — simplified */
+.macro-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.macro-card{background:var(--sur);border:1px solid var(--bdr);padding:13px;border-radius:3px;text-align:center}
+.macro-card.primary{border-color:var(--acc)}
+.macro-name{font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--dim);font-weight:700;margin-bottom:4px}
+.macro-val{font-size:26px;font-weight:800;color:var(--wht);line-height:1}
+.macro-unit{font-size:10px;color:var(--acc)}
+.macro-tgt{font-size:10px;color:var(--dim);margin-top:3px}
+.prog-bar{height:6px;background:var(--bdr);border-radius:3px;margin-top:7px;overflow:hidden}
+.prog-fill{height:100%;border-radius:3px;transition:width .3s}
+.pf-ok{background:var(--acc)}.pf-over{background:var(--gold)}.pf-low{background:var(--dim)}
+.mfp-tip{background:rgba(122,171,53,.06);border:1px solid rgba(122,171,53,.2);border-radius:3px;padding:10px 12px;margin-bottom:14px;font-size:12px;color:var(--txt)}
+.mfp-title{font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--acc);font-weight:700;margin-bottom:4px}
+.food-row{display:grid;grid-template-columns:1fr 65px 65px 36px;gap:5px;align-items:center;margin-bottom:5px}
+.food-hdr{display:grid;grid-template-columns:1fr 65px 65px 36px;gap:5px;margin-bottom:5px}
+.food-hdr-lbl{font-size:9px;letter-spacing:1px;text-transform:uppercase;color:var(--dim);font-weight:700;text-align:center}
+.food-hdr-lbl:first-child{text-align:left}
+/* HISTORY / TARGETS */
+.hist-item{background:var(--sur);border:1px solid var(--bdr);padding:10px 12px;margin-bottom:7px;border-radius:3px}
+.hist-date{font-size:10px;color:var(--dim);margin-bottom:3px;font-weight:700}
+.hist-name{font-size:13px;color:var(--wht);font-weight:700;margin-bottom:5px}
+.hist-tags{display:flex;flex-wrap:wrap;gap:4px}
+.htag{font-size:10px;color:var(--acc);background:rgba(122,171,53,.08);padding:2px 7px;border:1px solid var(--bdr);border-radius:2px;font-weight:700}
+.nut-log-item{background:var(--sur);border:1px solid var(--bdr);padding:9px 12px;margin-bottom:6px;border-radius:3px}
+.tgt-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:10px}
+.tgt-card{background:var(--sur);border:1px solid var(--bdr);padding:10px;border-radius:3px}
+.tgt-lbl{font-size:9px;letter-spacing:1px;text-transform:uppercase;color:var(--dim);font-weight:700;margin-bottom:3px}
+.tgt-val{font-size:20px;font-weight:800;color:var(--wht)}
+.tgt-sub{font-size:10px;color:var(--dim);margin-top:2px}
+.sec-hd2{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--dim);font-weight:700;padding:10px 0 5px;border-top:1px solid var(--bdr);margin-top:4px}
+.sec-hd2:first-child{border-top:none;padding-top:0}
+.prog-note{background:rgba(122,171,53,.06);border-left:3px solid var(--acc);padding:8px 12px;margin-bottom:10px;font-size:12px;border-radius:0 3px 3px 0}
+.prog-note b{color:var(--acc)}
+@media(min-width:600px){.macro-grid{grid-template-columns:repeat(2,1fr)}.food-row,.food-hdr{grid-template-columns:1fr 75px 75px 36px}.pnl{padding:16px 20px 20px}.tgt-grid{grid-template-columns:repeat(3,1fr)}}
+
+.demo-btn{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:3px;background:rgba(255,0,0,.15);border:1px solid rgba(255,60,60,.35);color:rgba(255,100,100,.9);font-size:9px;cursor:pointer;text-decoration:none;flex-shrink:0;margin-left:4px;vertical-align:middle;transition:.15s}
+.demo-btn:hover{background:rgba(255,0,0,.3);border-color:rgba(255,100,100,.7)}
+.demo-btn svg{width:10px;height:10px;fill:currentColor}
+</style>
+</head>
+<body>
+<div class="top">
+  <div><div class="logo">FSS <span>Plan</span></div><div class="top-sub">Weston M. · PJ Pipeline · v4.0</div></div>
+</div>
+
+<!-- PLAN TAB -->
+<div id="t-plan" class="pnl on">
+<div class="selectors">
+  <div class="sel-row">
+    <span class="sel-lbl">Phase</span>
+    <button class="pbtn p1 on" onclick="setPhase(1,this)">P1 Foundation</button>
+    <button class="pbtn p2" onclick="setPhase(2,this)">P2 Intensity</button>
+    <button class="pbtn p3" onclick="setPhase(3,this)">P3 Peak</button>
+  </div>
+  <div class="sel-row">
+    <span class="sel-lbl">Week</span>
+    <button class="wbtn on" onclick="setWeek(0,this)">Wk 1</button>
+    <button class="wbtn" onclick="setWeek(1,this)">Wk 2</button>
+    <button class="wbtn" onclick="setWeek(2,this)">Wk 3</button>
+    <button class="wbtn" onclick="setWeek(3,this)">Deload</button>
+  </div>
+</div>
+<div style="background:rgba(122,171,53,.07);border-bottom:1px solid rgba(122,171,53,.2);padding:8px 14px">
+  <div style="font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--acc);font-weight:700;margin-bottom:4px">Morning Practice — 6:00 AM Daily · Before Anything Else</div>
+  <div style="display:flex;flex-wrap:wrap;gap:3px 16px">
+    <span style="font-size:12px;color:var(--txt)">Wrist prep: <b style="color:var(--acc)">5 min</b> always first</span>
+    <span style="font-size:12px;color:var(--txt)">Handstand: <b style="color:var(--acc)" id="gtg-hs">15 min chest-to-wall</b></span>
+    <span style="font-size:10px;color:var(--dim);width:100%">Schmidt & Lee (2011): daily distributed practice = superior motor skill acquisition. The hollow body position you train is the handstand position.</span>
+  </div>
+</div>
+<div class="gtg">
+  <span class="gtg-lbl">GTG — Throughout Day (Separate)</span>
+  <span class="gtg-val">Pull-ups: <b id="gtg-pu">5×4</b> — never to failure</span>
+  <span class="gtg-val">Push-ups: <b id="gtg-push">5×20</b></span>
+  <span class="gtg-val">Sit-ups: <b id="gtg-sit">add Wk3 → 3×15</b></span>
+  <span class="gtg-val">Sleep: <b>10 PM → 6 AM</b></span>
+</div>
+<div style="background:var(--sur2);border-bottom:1px solid var(--bdr);padding:8px 14px">
+  <details>
+    <summary style="font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--dim);font-weight:700;cursor:pointer;list-style:none">&#9654; REST PERIOD GUIDE &#8212; tap to expand (Schoenfeld et al. 2016: 3-min rest = 20% greater strength gains than 1-min)</summary>
+    <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:8px;font-size:11px">
+      <div style="background:var(--sur);border:1px solid var(--bdr);padding:8px;border-radius:2px">
+        <div style="font-family:Oswald,sans-serif;font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--p3);margin-bottom:4px">Main Compounds &#8212; 3&#8211;4 min</div>
+        <div style="color:var(--txt)">Bench, Squat, Deadlift, OHP, Barbell Row</div>
+        <div style="color:var(--dim);font-size:10px;margin-top:2px">CNS-intensive. Under-resting here directly kills strength adaptation. Non-negotiable.</div>
+      </div>
+      <div style="background:var(--sur);border:1px solid var(--bdr);padding:8px;border-radius:2px">
+        <div style="font-family:Oswald,sans-serif;font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--p2);margin-bottom:4px">Weighted Accessories &#8212; 2 min</div>
+        <div style="color:var(--txt)">RDL, BSS, Hip Thrust, Incline, Lat Pulldown, DB Press</div>
+        <div style="color:var(--dim);font-size:10px;margin-top:2px">Secondary compounds. Full recovery not required but partial recovery needed for quality.</div>
+      </div>
+      <div style="background:var(--sur);border:1px solid var(--bdr);padding:8px;border-radius:2px">
+        <div style="font-family:Oswald,sans-serif;font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--acc);margin-bottom:4px">Calisthenics Strength &#8212; 90 sec</div>
+        <div style="color:var(--txt)">Pull-ups, Dips, Push-ups max, Scapular pull-ups</div>
+        <div style="color:var(--dim);font-size:10px;margin-top:2px">Sub-maximal &#8212; partial recovery sufficient. Shorter rest keeps session quality high.</div>
+      </div>
+      <div style="background:var(--sur);border:1px solid var(--bdr);padding:8px;border-radius:2px">
+        <div style="font-family:Oswald,sans-serif;font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--p1);margin-bottom:4px">Isolation + Core &#8212; 60 sec</div>
+        <div style="color:var(--txt)">Curls, Skull crushers, Lateral raises, Face pulls, All core</div>
+        <div style="color:var(--dim);font-size:10px;margin-top:2px">Local muscle fatigue only. 60 sec is full recovery for small muscle groups.</div>
+      </div>
+      <div style="background:var(--sur);border:1px solid var(--bdr);padding:8px;border-radius:2px">
+        <div style="font-family:Oswald,sans-serif;font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold);margin-bottom:4px">Skill Work &#8212; 2 min</div>
+        <div style="color:var(--txt)">Front lever, Planche, Handstand, L-sit, Hollow body</div>
+        <div style="color:var(--dim);font-size:10px;margin-top:2px">Skill quality degrades under fatigue. Every set needs to be a quality practice attempt.</div>
+      </div>
+      <div style="background:var(--sur);border:1px solid var(--bdr);padding:8px;border-radius:2px">
+        <div style="font-family:Oswald,sans-serif;font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--dim);margin-bottom:4px">Grip Work &#8212; 90 sec</div>
+        <div style="color:var(--txt)">Dead hangs, Plate pinch, Wrist roller, Farmer carries</div>
+        <div style="color:var(--dim);font-size:10px;margin-top:2px">Forearm recovery is fast. 90 sec between grip sets is sufficient.</div>
+      </div>
+    </div>
+  </details>
+</div>
+<div class="dtabs" id="plan-dtabs">
+  <button class="dtab on" onclick="setDay('mon',this)">Mon</button>
+  <button class="dtab" onclick="setDay('tue',this)">Tue</button>
+  <button class="dtab" onclick="setDay('wed',this)">Wed</button>
+  <button class="dtab" onclick="setDay('thu',this)">Thu</button>
+  <button class="dtab" onclick="setDay('fri',this)">Fri</button>
+  <button class="dtab" onclick="setDay('sat',this)">Sat</button>
+  <button class="dtab" onclick="setDay('sun',this)">Sun</button>
+</div>
+<div id="plan-day-container" style="padding:12px 14px 16px"></div>
+</div>
+
+<!-- LOG TAB -->
+<div id="t-log" class="pnl">
+<div class="ctrl-row">
+  <div class="ctrl-grp"><span class="lbl">Day</span>
+    <select id="log-day-sel" onchange="loadLogDay()" style="min-width:200px">
+      <option value="mon">Monday — Upper Strength A</option>
+      <option value="wed">Wednesday — Lower Strength</option>
+      <option value="thu">Thursday — Swim + Calisthenics</option>
+      <option value="fri">Friday — Upper Hypertrophy B</option>
+      <option value="tue">Tuesday — Zone 2 + Grip</option>
+      <option value="sat">Saturday — Ruck + Grip</option>
+    </select>
+  </div>
+  <div class="ctrl-grp"><span class="lbl">Date</span><input type="text" id="log-date" style="width:110px"></div>
+  <button class="btn primary" onclick="saveSession()" style="margin-top:14px">Save Session</button>
+  <button class="btn" onclick="loadLogDay()" style="margin-top:14px">Reset</button>
+</div>
+<div class="prog-note"><b>How progression works:</b> Complete all target reps on all sets → weight goes up. Miss 1 set → hold, try again next session. Miss 2+ sets → weight drops 5%. Use Override any time. The goal is simple: lift more weight over time.</div>
+<div class="alert-box" id="log-alert" style="display:none">
+  <div class="alert-title">Previous session loaded</div>
+  <span id="log-alert-text" style="font-size:12px"></span>
+</div>
+<div id="log-exercises"></div>
+</div>
+
+<!-- RECOVERY TAB -->
+<div id="t-recovery" class="pnl">
+<div class="ctrl-row">
+  <div class="ctrl-grp"><span class="lbl">Date</span><input type="text" id="rec-date" style="width:110px"></div>
+  <button class="btn primary" onclick="saveRecovery()" style="margin-top:14px">Save</button>
+</div>
+<div class="lbl" style="margin-bottom:8px">Daily mobility — tap to check off</div>
+<div id="mob-list">
+  <div class="mob-item" onclick="toggleMob(this)" data-id="hip"><div class="mob-cb"></div><span class="mob-name">Hip Flexors</span><span class="mob-detail">2 min each side</span></div>
+  <div class="mob-item" onclick="toggleMob(this)" data-id="tspine"><div class="mob-cb"></div><span class="mob-name">Thoracic Spine</span><span class="mob-detail">Foam roller — 2 min</span></div>
+  <div class="mob-item" onclick="toggleMob(this)" data-id="shoulder"><div class="mob-cb"></div><span class="mob-name">Shoulders</span><span class="mob-detail">Band IR/ER — 2 min</span></div>
+  <div class="mob-item" onclick="toggleMob(this)" data-id="hamstring"><div class="mob-cb"></div><span class="mob-name">Posterior Chain</span><span class="mob-detail">2 min each side</span></div>
+  <div class="mob-item" onclick="toggleMob(this)" data-id="knee"><div class="mob-cb"></div><span class="mob-name">Left Knee VMO</span><span class="mob-detail">TKE band — 3×15</span></div>
+  <div class="mob-item" onclick="toggleMob(this)" data-id="wrists"><div class="mob-cb"></div><span class="mob-name">Wrists + Forearms</span><span class="mob-detail">Flexor + extensor — 2 min</span></div>
+  <div class="mob-item" onclick="toggleMob(this)" data-id="swim_mob"><div class="mob-cb"></div><span class="mob-name">Swim Shoulder</span><span class="mob-detail">Swimmers stretch — 2 min</span></div>
+</div>
+<div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;align-items:flex-end">
+  <div class="ctrl-grp"><span class="lbl">Sleep hrs</span><input type="number" id="sleep-hrs" style="width:70px" placeholder="8" step="0.5"></div>
+  <div class="ctrl-grp"><span class="lbl">Quality 1–10</span><input type="number" id="sleep-q" style="width:70px" placeholder="7" min="1" max="10"></div>
+  <div class="ctrl-grp" style="flex:1;min-width:130px"><span class="lbl">Notes</span><input type="text" id="rec-notes" placeholder="sore, feel good, tired..."></div>
+</div>
+<div style="margin-top:14px"><div class="lbl" style="margin-bottom:8px">History</div><div id="rec-history"></div></div>
+</div>
+
+<!-- NUTRITION TAB -->
+<div id="t-nutrition" class="pnl">
+<div class="mfp-tip">
+  <div class="mfp-title">Use MyFitnessPal to look up numbers</div>
+  Scan barcodes on packaged food. Search whole foods by name and portion (e.g. "chicken thigh 8oz"). It does all the math — just copy the calories and protein into here. Those are the only two numbers you need to hit consistently. Carbs and fat sort themselves out.
+</div>
+<div class="macro-grid">
+  <div class="macro-card primary"><div class="macro-name">Calories</div><div><span class="macro-val" id="n-kcal">0</span><span class="macro-unit"> kcal</span></div><div class="macro-tgt">target: 3,200</div><div class="prog-bar"><div class="prog-fill pf-low" id="pb-kcal" style="width:0%"></div></div></div>
+  <div class="macro-card primary"><div class="macro-name">Protein</div><div><span class="macro-val" id="n-pro">0</span><span class="macro-unit"> g</span></div><div class="macro-tgt">target: 175g</div><div class="prog-bar"><div class="prog-fill pf-low" id="pb-pro" style="width:0%"></div></div></div>
+</div>
+<div class="ctrl-row"><div class="ctrl-grp"><span class="lbl">Date</span><input type="text" id="nut-date" style="width:110px"></div></div>
+<div class="food-hdr">
+  <span class="food-hdr-lbl">Food / Meal</span>
+  <span class="food-hdr-lbl">kcal</span>
+  <span class="food-hdr-lbl">protein (g)</span>
+  <span></span>
+</div>
+<div id="food-rows"></div>
+<div style="display:flex;gap:8px;margin-top:8px">
+  <button class="btn" onclick="addFoodRow()">+ Add Food</button>
+  <button class="btn primary" onclick="saveNutrition()">Save Day</button>
+</div>
+<div style="margin-top:16px"><div class="lbl" style="margin-bottom:8px">History — green = on target · amber = close · red = short</div><div id="nut-history"></div></div>
+</div>
+
+<!-- HISTORY TAB -->
+<div id="t-history" class="pnl">
+<div class="ctrl-row">
+  <div class="ctrl-grp"><span class="lbl">Filter</span>
+    <select id="hist-filter" onchange="renderHistory()">
+      <option value="all">All sessions</option>
+      <option value="mon">Monday</option><option value="wed">Wednesday</option>
+      <option value="thu">Thursday</option><option value="fri">Friday</option>
+      <option value="tue">Tuesday</option><option value="sat">Saturday</option>
+    </select>
+  </div>
+  <button class="btn danger" onclick="clearAll()" style="margin-top:14px">Clear All Data</button>
+</div>
+<div id="history-container"><div style="color:var(--dim);font-size:12px;padding:12px 0">No sessions logged yet.</div></div>
+</div>
+
+<!-- NEXT SESSION TAB -->
+<div id="t-targets" class="pnl">
+<div class="prog-note"><b>Weight Chart</b> — set any weight here and the Plan tab updates instantly across all phases and weeks. Phase 2 and 3 still show the correct progression above your current numbers. Updates automatically when you log a session too.</div>
+<div id="targets-container"></div>
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bnav">
+  <button class="bntab on" onclick="showTab('plan',this)"><span class="icon">📋</span>Plan</button>
+  <button class="bntab" onclick="showTab('log',this)"><span class="icon">✏️</span>Log</button>
+  <button class="bntab" onclick="showTab('recovery',this)"><span class="icon">🌙</span>Recovery</button>
+  <button class="bntab" onclick="showTab('nutrition',this)"><span class="icon">🍗</span>Nutrition</button>
+  <button class="bntab" onclick="showTab('history',this)"><span class="icon">📊</span>History</button>
+  <button class="bntab" onclick="showTab('targets',this)"><span class="icon">⚖️</span>Weight Chart</button>
+</div>
+
+<script>
+// ═══ PLAN DATA ═══
+const PD={
+  1:{
+    'gtg-pu':'5×4','gtg-push':'5×20','gtg-sit':'add Wk3 → 3×15',
+    'm-bench':['140','145','150','145×3'],'m-row':['115','120','125','120×3'],
+    'm-ohp':['82','85','88','85×5'],'m-ohp-s':['3×8','3×8','3×8','2×5'],
+    'm-dips':['BW','BW','BW','BW'],'m-dips-s':['4×20','4×20','4×20','2×15'],'m-dips-sub':['BW','BW','BW','BW'],
+    'm-face':['65','65','70','65'], // Reinold et al. (2009): face pulls = best rotator cuff health exercise under bench volume
+    'm-curl-mon':['55','57','60','55'],
+    'm-curl-note':['EZ bar curls 2×10 — placed Monday for 2×/week bicep frequency. Schoenfeld et al. (2016): training a muscle 2×/week produces greater hypertrophy than 1×/week at equal total volume. Bicep strength supports all pulling movements. This is secondary — do not let it cut into compound work time.','57 lbs — 2×10','60 lbs — 2×10 — if these feel easy increase weight','55 lbs easy — deload'],'m-pinch':['2×25','2×25','2×35','2×25'],
+    // Monday core add (evidence: Sommer 2008 hollow body; McGill 2010 dead bug; McGill 2002 side plank)
+    'mon-hollow':['3×20s hold','3×25s hold','3×30s hold','2×15s hold'],
+    'mon-hollow-note':['Hollow body hold — lower back pinned to floor, arms overhead, legs 6in up. The rigid body line required for front lever, planche, handstand. Tuck knees if needed to start — build to full extension. Sommer (2008): the foundation shape of every advanced calisthenics static.','25 sec — try to fully extend legs','30 sec full — this should feel very hard','Easy holds — deload'],
+    'mon-suitcase':['3×40 yds ea','3×40 yds ea','3×40 yds ea','2×30 yds ea'],
+    'mon-suitcase-note':['Suitcase carry — one dumbbell or KB in one hand, walk 40 yds, switch. Anti-lateral-flexion under load. McGill (2002) recommends loaded carries as the direct progression from side plank into athletic transfer. Contreras EMG: lumbar erector ~66% MVC mean / 107% peak, EO ~47% / 86% — far exceeds Pallof press or dead bug under task-relevant load. Direct carryover to ruck on uneven terrain with asymmetric tool loads.','Same weight, focus on zero trunk lean','Add 5 lbs each side if form is solid','Light — shorter distance — deload'],
+    'mon-sidepl':['3×30s ea','3×35s ea','3×40s ea','2×20s ea'],
+    'mon-sidepl-note':['Side plank — elbow under shoulder, body straight. McGill (2002) intramuscular EMG: EO ~43% MVC, IO ~36%, QL ~50% — superior oblique and QL activation with minimal spinal compression. Progresses into suitcase carry. Anti-lateral flexion = lateral chain for front lever and ruck stability.','35 sec each side','40 sec — raise top arm straight up','Easy 20 sec — deload'],
+    // Friday core add (Sommer 2008; Boren et al. 2011; neck — original workout)
+    // HANDSTAND — daily morning practice (Schmidt & Lee 2011: distributed daily practice > 3x/week)
+    'hs-wrist':['5 min wrist prep','5 min wrist prep','5 min wrist prep','5 min wrist prep'],
+    'hs-wrist-note':['Wrist circles both directions 30s each → reverse push-ups 2×10 (on backs of hands) → prayer stretch 30s → reverse prayer stretch 30s → fist push-ups ×10. Non-negotiable before every handstand session. Skip this and you WILL get wrist pain.','Same every session — become automatic','Same — add 30s forearm hang from bar at end','Same — deload means lighter wrist work, not zero'],
+    'hs-work':['Box HS + chest-to-wall 15 min','Box HS + chest-to-wall 15 min','Chest-to-wall 15 min','Chest-to-wall easy 10 min'],
+    'hs-note':['Phase 1 — two movements: (1) Box/pike handstand: hands on floor, feet on bench, body piked — hold 30 sec, repeat ×5. Builds shoulder strength in the overhead position. (2) Chest-to-wall kick-up: face the wall, kick up, chest faces wall, body arched slightly. Hold as long as possible. Target: 30 sec consistent by end of Phase 1. The hollow body hold you are doing on Monday is the exact same position as a freestanding handstand — you are already training this.','Same structure — box HS 5 reps, then chest-to-wall max holds','Chest-to-wall only — target 30s consistent. Attempt back-to-wall kick-up (face away from wall) last 5 min.','Easy chest-to-wall holds — 3 rounds, no maximum effort — deload'],
+    'fri-abwheel2':['3×8 knees','3×10 knees','3×12 knees','2×6 knees'],
+    'fri-abwheel2-note':['Ab wheel rollout — second weekly session (Schoenfeld 2016: 2x/week frequency produces greater hypertrophy than 1x at equal volume). Friday uses kneeling, Wednesday progresses to standing/dragon flag. Youdas 2008: RA activation 63–140% MVC across studies — highest evidence-supported core exercise in the program. Full extension, 1 sec pause at bottom, controlled return.','10 reps — full extension, pause','12 reps — nose nearly touches floor at full extension','6 easy reps — kneeling, deload'],
+    'fri-sideplhr':['3×10 ea','3×12 ea','3×12 ea','2×8 ea'],
+    'fri-sideplhr-note':['Side plank with hip raise — standard side plank + raise hip 3in and hold 1 sec. Boren et al. (2011): adds glute med + hip abductor activation to oblique work. Hip abductors are critical for ruck stability and single-leg power.','12 each side — control the raise','12 — elevate bottom foot slightly off floor last set','Easy — static side plank only — deload'],
+    'fri-neck':['3×12','3×15','3×15','2×10'],
+    'fri-neck-note':['Prone weighted neck extension — 10lb plate held on back of head, slowly raise and lower. Directly from your original workout. Neck strength = helmet stability, fire hose drag, load carriage under fatigue. Often neglected, always relevant.','15 reps — controlled each rep','15 — add 2.5 lbs if 15 feels easy','Easy — 10 reps — deload'],
+    'w-sq':['210','220','225','215×3'],'w-dl':['215','222','227','220×3'],
+    'w-dl-grip':['STRAPS','STRAPS','STRAPS','STRAPS'],'w-dl-cls':['grip-s','grip-s','grip-s','grip-s'],
+    'w-bss':['50','50','55','50'],'w-calf':['160','170','180','160'],
+    // CORE — all 3 planes: anti-extension, anti-rotation, compression + hip flexion
+    // Evidence: McGill 2010 (3 planes), Escamilla 2010 (HLR), Youdas 2010 (ab wheel),
+    // Kibler 2006 (Pallof / anti-rotation), Harøy 2019 (Copenhagen)
+    'w-hlr':['3×10 slow','3×12 slow','3×15 slow','2×8 slow'],
+    'w-hlr-note':['Hanging leg raises — 3 sec eccentric, full ROM. Hip flexor strength = L-sit/front lever prerequisite. Highest RA+oblique activation of any core exercise (Escamilla et al. 2010).','3 sec down — aim for L position each rep','Knees nearly straight — 3 sec down full ROM','Easy slow HLR — deload'],
+    'w-abwheel':['3×8 knees','3×10 knees','3×12 knees','2×6 knees'],
+    'w-abwheel-note':['Kneeling ab wheel — full extension, pause 1 sec at bottom. Anti-extension = spine protection under heavy squat/DL (Youdas et al. 2010: superior to planks for RA+oblique activation).','Full extension — chest nearly touches floor','Attempt 1–2 standing reps at end of last set','Light kneeling — deload'],
+    'w-offsetcarry':['3×40 yds','3×40 yds','3×40 yds','2×30 yds'],
+    'w-offsetcarry-note':['Offset farmer carry — two different weights (e.g. 60 lbs one hand, 30 lbs other). Anti-rotation + anti-lateral-flexion under load. McGill progression from side plank: loaded carries are the highest-transfer anti-rotation exercise for load-carry athletes. Contreras EMG: obliques 47-86% MVC — far exceeds Pallof press. Direct wildland fire specificity: tools and hose weight are always asymmetric.','Same — increase the weight difference each week','Bigger weight difference — trunk stays square','Light even carry — deload'],
+    'w-lsit':['3×max hold','3×max hold','3×max hold','2×15sec'],
+    'w-lsit-note':['Tuck L-sit on dip bars or floor. Compression strength = direct L-sit/planche/front lever prerequisite. Hold as long as possible per set.','Target 10+ sec/set — try to extend one leg','Both legs extended — hold as long as possible','Easy tuck holds — deload'],
+    'w-copenp':['3×20s ea','3×25s ea','3×30s ea','2×15s ea'],
+    'w-copenp-note':['Copenhagen plank — side plank with top foot on bench. Obliques + adductors + full lateral chain. Highest adductor/oblique activation tested (Harøy et al. 2019). Lateral chain = front lever + ruck stability.','25 sec each side — squeeze top leg up into bench','30 sec — try to raise bottom leg off floor last 5 sec','Easy holds — no bottom leg raise — deload'],
+        'f-inc':['115','120','125','115'],'f-inc-s':['3×10','3×10','3×10','2×8'],
+    'f-lat':['155','163','170','155'],'f-lat-s':['4×10','4×10','4×10','2×8'],
+    'f-dbohp':['40','40','45','40'],'f-dbohp-s':['3×10','3×10','3×10','2×8'],
+    'f-latr':['20','20','22','20'],'f-curl':['90','95','100','90'],
+    'f-skull':['50','52','55','50'],'f-rear':['90','95','100','90'],
+    'f-rdl':['155','165','175','160'],'f-rdl-grip':['straps','straps','straps','straps'],'f-rdl-cls':['grip-s','grip-s','grip-s','grip-s'],
+    'f-hipthrust':['95','115','135','95'], // Contreras et al. (2015): highest glute max EMG of any exercise tested
+    'f-ht-note':['Hip thrust — barbell across hips, upper back on bench, drive through heels to full hip extension. Contreras et al. (2015): produces greater glute max activation than squat or DL. Critical for hill climbing under load (wildland fire) and all lower body power.','115 lbs — full hip extension + 1 sec squeeze at top','135 lbs — 3×10 — this should feel like work','Light 95 lbs — movement quality focus — deload'],
+    'sat-wt':['25 lbs','25 lbs','25 lbs','20 lbs'],'sat-dist':['5 mi','5 mi','5 mi','3 mi easy'],
+    'sat-pinch':['2×25','2×25','2×35','2×25'],'sat-farm':['60','60','70','60'],
+    'tue-z2':['35 min','35 min','35 min','30 min'],
+    'tue-wrist':['10 lbs','10 lbs','10 lbs','10 lbs'],'tue-farm':['60 lbs','60 lbs','60 lbs','60 lbs'],
+    'thu-swim-dist':['1000m','1000m','1000m','800m easy'],
+    'thu-swim-sub':['P1: 2×/month','P1: 2×/month','P1: 2×/month','easy — breathing only'],
+    // Skill work — Fitts & Posner (1967): strength prerequisites + specific practice both required
+    'thu-frontlever':['3×5s tuck hold','3×8s tuck hold','3×10s tuck hold','2×5s tuck hold'],
+    'thu-fl-note':['Tuck front lever — dead hang → retract scaps (scapular pull-up position) → raise hips until horizontal with knees tucked. Hold. The scap position is everything. If hips drop, the hold is over.','8 sec each set — aim for perfectly horizontal','10 sec tuck — attempt extending one leg last set','Easy tuck holds — deload'],
+    'thu-planchelean':['3×20s lean','3×30s lean','3×40s lean','2×15s lean'],
+    'thu-pl-note':['Planche lean — push-up position, lean shoulders far forward over hands, hold. Straight arms. Sommer (2008): planche lean is the mandatory first progression. Build to 45 sec before attempting tuck planche.','30 sec — lean as far forward as possible, straight arms','40 sec — shoulders well ahead of hands','15 sec lean — deload'],    'thu-tempo':['20 min','20 min','20 min','15 min easy'],'thu-tempo-name':['Tempo Run','Tempo Run','Tempo Run','Easy Run'],
+  },
+  2:{
+    'gtg-pu':'5×5','gtg-push':'5×22','gtg-sit':'3×20',
+    'm-bench':['155','160','165','160×3'],'m-row':['132','138','143','138×3'],
+    'm-ohp':['90','93','97','93×4'],'m-ohp-s':['4×6','4×6','4×6','2×4'],
+    'm-dips':['+10','+10','+15','+10'],'m-dips-s':['4×15','4×15','4×15','2×12'],'m-dips-sub':['belt/vest','belt/vest','belt/vest','belt/vest'],
+    'm-face':['65','70','70','65'],
+    'm-curl-mon':['65','67','70','62'],
+    'm-curl-note':['EZ bar curls 2×10 Phase 2 — weight progresses in line with Friday curls. This is the second bicep session of the week. Schoenfeld (2016) frequency benefit is real. Keep these fast — 2 sets, move on.','67 lbs — 2×10','70 lbs — 2×10','62 lbs easy — deload'],'m-pinch':['2×35','2×35','2×45','2×35'],
+    'mon-hollow':['3×30s hold','3×35s hold','3×40s hold','2×20s hold'],
+    'mon-hollow-note':['Hollow body hold — full extension, lower back pinned. By Phase 2 you should hold 30s easily. This is the exact body line of freestanding handstand and front lever. Squeeze everything, breathe shallow.','35 sec — squeeze everything, breathe shallow','40 sec — if here, front lever and handstand shape are automatic','Easy holds — deload'],
+    'mon-suitcase':['3×40 yds ea','3×40 yds ea','3×50 yds ea','2×30 yds ea'],
+    'mon-suitcase-note':['Suitcase carry Phase 2 — increase load. This is the primary anti-lateral-flexion exercise, directly replacing dead bug which produced only ~30% MVC vs carries at 47–107% MVC oblique/erector. McGill progression: side plank → suitcase carry → offset loaded carry → heavy asymmetric ruck.','Heavier DB — 40 yds each side, zero lean','50 yds — try single KB in rack position for added challenge','Light — shorter distance — deload'],
+    'mon-sidepl':['3×40s ea','3×45s ea','3×50s ea','2×25s ea'],
+    'mon-sidepl-note':['Side plank with hip dip — lower hip to floor and raise. McGill (2002): dynamic variation trains QL through full ROM. Phase 2: raise top arm straight up throughout.','45 sec — hip dip last 10 sec','50 sec — hip dip throughout, no sagging','Easy static 25 sec — deload'],
+    'hs-wrist':['5 min wrist prep','5 min wrist prep','5 min wrist prep','5 min wrist prep'],
+    'hs-wrist-note':['Wrist circles → reverse push-ups 2×12 → prayer stretch → reverse prayer 30s → fist push-ups ×15. By Phase 2 this should be fully automatic — do it without thinking.','Same — add wrist roller light at end if available','Same wrist prep + wrist roller','Same — deload'],
+    'hs-work':['Back-to-wall 15 min','Back-to-wall + shoulder taps 15 min','Back-to-wall + taps 15 min','Back-to-wall easy 10 min'],
+    'hs-note':['Phase 2 — back-to-wall handstand: face away from wall, kick up so back lightly touches. Body completely straight — no arch. Ears between arms. This is the CORRECT handstand position. Chest-to-wall creates bad habits (arched back). Target: 60-second back-to-wall hold by Phase 2 end. Also add shoulder taps: from hold, slowly shift weight and tap one shoulder 5 times each side.','Back-to-wall holds + 5 shoulder taps each side','Back-to-wall 60 sec target + 10 taps each side. Attempt 1-2 sec away from wall.','Easy back-to-wall holds only — 3 rounds — deload'],
+    'fri-abwheel2':['3×6 standing','3×8 standing','3×10 standing','2×8 kneeling'],
+    'fri-abwheel2-note':['Ab wheel — standing rollout Phase 2. Friday now runs the standing progression while Wednesday runs dragon flag. Two ab wheel sessions/week per Schoenfeld (2016) frequency recommendation. Standing rollout: RA activation reaches upper range of published data (~90–140% MVC). This is genuinely hard — stay kneeling if form breaks.','8 reps standing — no hip sag at full extension','10 reps standing — control the return as much as the extension','8 kneeling — deload'],
+    'fri-sideplhr':['3×12 ea','3×15 ea','3×15 ea','2×10 ea'],
+    'fri-sideplhr-note':['Side plank with hip raise — Phase 2: elevate top foot on bench (staggered Copenhagen style). Boren et al. (2011): top foot elevated increases glute med and oblique demand significantly.','15 each side — elevate top foot on bench','15 — last 5 sec raise bottom leg off floor','Easy — standard side plank — deload'],
+    'fri-neck':['3×12 + lateral','3×15 + lateral','3×15 + lateral','2×10'],
+    'fri-neck-note':['Prone neck extension + lateral neck work — 10-12lb plate on back of head for extension (3×12), then lateral neck tilts with plate on side of head (2×10 each side). Bilateral and lateral neck strength = full protection under load.','15 extension + 10 lateral each side','Same — increase plate weight by 2.5 lbs if all reps clean','Easy — extension only, lighter plate — deload'],
+    'w-sq':['232','240','246','238×3'],'w-dl':['235','242','248','240×3'],
+    'w-dl-grip':['MIXED','MIXED','DBL+CHALK','MIXED'],'w-dl-cls':['grip-m','grip-m','grip-b','grip-m'],
+    'w-bss':['55','55','60','55'],'w-calf':['180','190','200','180'],
+    // CORE Phase 2 — progressions across all planes
+    'w-hlr':['3×8 T2B','3×10 T2B','3×12 T2B','2×8 slow HLR'],
+    'w-hlr-note':['Toes-to-Bar — bar pull-down + leg drive simultaneously. Full ROM, control the eccentric. Obliques fire hardest at top (Escamilla 2010).','T2B — add ankle weight if 3×10 feels easy','T2B with 5lb ankle weights or DB between feet','Easy slow HLR — deload'],
+    'w-abwheel':['3×6 standing','3×8 standing','3×10 standing','2×8 kneeling'],
+    'w-abwheel-note':['Standing ab wheel rollout — anti-extension under full bodyweight. Hardest progression before dragon flag. Stay kneeling if not ready.','Standing — no sagging hips at extension','Standing — try to reduce knee bend','Easy kneeling — deload'],
+    'w-offsetcarry':['3×40 yds','3×40 yds','3×50 yds','2×30 yds'],
+    'w-offsetcarry-note':['Offset farmer carry Phase 2 — bigger weight difference between hands. Greater imbalance = harder obliques fire to keep trunk square. Add suitcase carry variation: one arm rack position, one arm at side. McGill (2002) prescribed progression: side plank → suitcase → offset loaded carry.','Larger weight difference — trunk stays square','Biggest difference manageable with zero lean','Even light carry — deload'],
+    'w-lsit':['3×max hold','3×max hold','3×max hold','2×15sec'],
+    'w-lsit-note':['L-sit — target 15+ sec each set. Extend legs progressively. This is the prerequisite movement for front lever.','15+ sec — one or both legs straight','20+ sec goal — straight legs held','Easy tuck — deload'],
+    'w-copenp':['3×30s ea','3×35s ea','3×40s ea','2×20s ea'],
+    'w-copenp-note':['Copenhagen plank — top foot on bench, hold. P2: try to raise bottom leg off floor for last 10 sec. Full lateral chain activation (Harøy 2019).','35 sec — bottom leg off floor last 5 sec','40 sec — bottom leg off floor full hold','Easy — shorter holds — deload'],
+    'f-inc':['128','133','138','128'],'f-inc-s':['3×10','3×10','3×10','2×8'],
+    'f-lat':['170','178','183','170'],'f-lat-s':['4×8','4×8','4×8','2×8'],
+    'f-dbohp':['45','45','50','45'],'f-dbohp-s':['4×10','4×10','4×10','2×8'],
+    'f-latr':['22','25','25','22'],'f-curl':['100','105','110','100'],
+    'f-skull':['55','57','60','55'],'f-rear':['105','110','115','105'],
+    'f-rdl':['180','190','200','185'],'f-rdl-grip':['mixed','mixed','mixed','mixed'],'f-rdl-cls':['grip-m','grip-m','grip-m','grip-m'],
+    'f-hipthrust':['145','165','185','135'],
+    'f-ht-note':['Hip thrust Phase 2 — by now the movement should be automatic. Focus: maximum glute contraction at top, full ROM. Add weight each week. The glute strength built here transfers directly to ruck pace maintenance on steep terrain.','165 lbs — pause 2 sec at top','185 lbs — 3×10 — if this is easy add weight','Light 135 — deload'],
+    'sat-wt':['35 lbs','35 lbs','35 lbs','25 lbs'],'sat-dist':['6 mi','6 mi','7 mi','3 mi easy'],
+    'sat-pinch':['2×35','2×35','2×45','2×35'],'sat-farm':['80','80','90','70'],
+    'tue-z2':['45 min','45 min','45 min','30 min'],
+    'tue-wrist':['15 lbs','15 lbs','15 lbs','10 lbs'],'tue-farm':['80 lbs','80 lbs','80 lbs','70 lbs'],
+    'thu-swim-dist':['1200m','1200m','1200m','800m easy'],
+    'thu-swim-sub':['P2: every week','P2: every week','P2: every week','easy — breathing only'],
+    'thu-frontlever':['3×8s tuck hold','3×10s tuck hold','3×8s straddle','2×6s tuck hold'],
+    'thu-fl-note':['Tuck front lever — target 10 sec solid. Attempt straddle (one leg extended) last set. By Phase 2 the tuck should feel controlled and the position should be natural.','10 sec tuck — attempt straddle last set each session','Straddle front lever — hold 5-8 sec — one or both legs extended','Easy tuck holds — deload'],
+    'thu-planchelean':['3×35s lean','3×40s lean','3×45s lean','2×20s lean'],
+    'thu-pl-note':['Planche lean Phase 2 — once you hit 45 sec consistently, attempt tuck planche: lean forward then pull both knees up and hold. Even 2 sec counts. Sommer (2008): 45-sec lean = ready for tuck attempts.','40 sec — consistent lean, feel the straight-arm load','45 sec — tuck planche attempts last set','Easy lean 20 sec — deload'],    'thu-tempo':['6×400m @ 6:30','6×400m @ 6:30','6×400m @ 6:30','20 min easy'],'thu-tempo-name':['Intervals','Intervals','Intervals','Easy Run'],
+  },
+  3:{
+    'gtg-pu':'5×6','gtg-push':'5×25','gtg-sit':'3×25',
+    'm-bench':['172 +AMRAP','178','180','175×2'],'m-row':['148','153','158','150×3'],
+    'm-ohp':['100 +AMRAP','104','107','100×3'],'m-ohp-s':['4×4','4×4','4×4','2×3'],
+    'm-dips':['+20','+22','+25','+20'],'m-dips-s':['4×12','4×12','4×12','2×10'],'m-dips-sub':['belt/vest','belt/vest','belt/vest','belt/vest'],
+    'm-face':['70','70','75','65'],
+    'm-curl-mon':['72','75','77','68'],
+    'm-curl-note':['EZ bar curls 2×10 Phase 3 — these should feel comfortably challenging. By now your arms are significantly stronger from all the pulling work. Direct curl work is secondary to compounds but the frequency supports continued arm development.','75 lbs — 2×10','77 lbs — 2×10','68 lbs easy — deload'],'m-pinch':['2×45','2×45','2×45','2×35'],
+    'mon-hollow':['3×45s hold','3×50s hold','3×60s hold','2×25s hold'],
+    'mon-hollow-note':['Hollow body hold Phase 3 — add 2lb ankle weights. 60 sec weighted hollow is elite-level isometric. At this point the shape is automatic and the front lever line is embedded in your motor system.','50 sec — ankle weights, squeeze everything','60 sec weighted — if you reach this you are genuinely elite','Easy holds no weight — deload'],
+    'mon-suitcase':['3×50 yds ea','3×50 yds ea','3×60 yds ea','2×30 yds ea'],
+    'mon-suitcase-note':['Suitcase carry Phase 3 — heavy. One heavy KB or DB, long distance. This is the highest-transfer core exercise for ruck athletes per McGill and Contreras data. At 45 lbs pack weight over 8 miles, the obliques and QL work asymmetrically for hours. This trains that exact demand. Single-arm farmers walk if that option is available.','50 yds — as heavy as you can manage with zero trunk lean','60 yds — could also do 40 yds heavy + 20 yds rack carry as finisher','Light, easy — deload'],
+    'mon-sidepl':['3×50s ea','3×55s ea','3×60s ea','2×30s ea'],
+    'mon-sidepl-note':['Side plank + 10lb plate on hip Phase 3. Hip dip throughout. Weighted lateral chain endurance for 8-mile ruck. McGill (2002): lateral endurance predicts low back injury risk under repeated asymmetric loading.','55 sec weighted — hip dip variation','60 sec weighted — elite lateral chain','Easy 30 sec no weight — deload'],
+    'hs-wrist':['5 min wrist prep','5 min wrist prep','5 min wrist prep','5 min wrist prep'],
+    'hs-wrist-note':['Full wrist conditioning set — same routine. This is now fully automatic and protective. At Phase 3 loads (heavy OHP, dragon flags) the wrist health this builds is directly protective.','Same — automatic by now','Same','Same — deload'],
+    'hs-work':['Minimal wall + freestanding 15 min','Freestanding attempts 15 min','Freestanding attempts 15 min','Back-to-wall easy 10 min'],
+    'hs-note':['Phase 3 — freestanding handstand attempts. Back-to-wall then slowly peel away and balance. If you fall, kick back up immediately. Do this for 15 minutes — the accumulated practice time is what builds the balance. Target: 5-second freestanding hold by Block 1 end. This is ambitious — 3-5 seconds freestanding by Month 3 is realistic with daily practice. Some athletes take 6+ months. Do not get frustrated — every session is neural adaptation accumulating.','Freestanding attempts — kick up, try to balance, log max hold time','Same — log every attempt — you will see progress in the numbers','Easy back-to-wall — rest the motor system — deload'],
+    'fri-abwheel2':['3×6 dragon neg','3×8 dragon neg','3×10 dragon neg','2×8 standing'],
+    'fri-abwheel2-note':['Dragon flag negative Phase 3 — Friday ab wheel slot now matches Wednesday at the highest progression. Ab wheel 2x/week per Schoenfeld (2016). Dragon flag: set on bench, hold top, lower under control. Highest anti-extension demand achievable. Youdas 2008 + Escamilla 2006 activation data: equivalent to or exceeding rollout for RA and oblique stimulus.','8 negs — 4 sec eccentric down','10 negs — as slow as possible, control the return','Standing rollout — 8 reps — deload'],
+    'fri-sideplhr':['3×15 ea','3×15 ea','3×15 ea weighted','2×10 ea'],
+    'fri-sideplhr-note':['Side plank with hip raise — Phase 3: add 10lb plate on hip. Boren et al. (2011): loaded hip abduction is the highest-demand lateral chain exercise available without bands. Direct transfer to single-leg ruck stability on uneven terrain.','15 each side with plate','15 weighted — squeeze glute med at top of each raise','Easy — no weight, no raise — static side plank — deload'],
+    'fri-neck':['3×15 + lateral','3×15 + lateral','3×15 + lateral heavy','2×10'],
+    'fri-neck-note':['Prone neck extension + lateral — Phase 3: increase to 15lb plate extension, 12lb lateral. Isometric neck strength protects against concussion and enables sustained load-carry posture. Add neck bridge attempts (careful) for all-direction strength.','15 extension heavy + 12 lateral each side','Heavy plate — slow and controlled every rep — no jerking','Lighter plate — extension only — deload'],
+    'w-sq':['258 +AMRAP','264','270','260×2'],'w-dl':['262','268','274','260×2'],
+    'w-dl-grip':['BARE+CHALK','BARE+CHALK','BARE+CHALK','MIXED'],'w-dl-cls':['grip-b','grip-b','grip-b','grip-m'],
+    'w-bss':['65','65','70','60'],'w-calf':['185','190','195','175'],
+    // CORE Phase 3 — advanced skill + full load all planes
+    'w-hlr':['3×8 wt T2B','3×10 wt T2B','3×12 wt T2B','2×8 T2B'],
+    'w-hlr-note':['Weighted toes-to-bar — 5–10lb ankle weights or DB between feet. Loaded hip flexion = direct front lever strength (Escamilla 2010).','Weighted T2B — increase weight if 3×10 easy','Weighted T2B — control eccentric, load = front lever carryover','Unweighted T2B — deload'],
+    'w-abwheel':['3×6 dragon neg','3×8 dragon neg','3×10 dragon neg','2×8 standing'],
+    'w-abwheel-note':['Dragon flag negative — set up on bench, hold top position, lower slowly under control. Highest anti-extension demand available without equipment. Direct planche + front lever carryover.','8 reps — 4 sec eccentric','10 reps — as slow as possible','Standing ab wheel — deload'],
+    'w-offsetcarry':['3×50 yds','3×50 yds','3×60 yds','2×30 yds'],
+    'w-offsetcarry-note':['Offset farmer carry Phase 3 — maximal weight difference between hands. By now this should feel natural and you should be handling significant load. This is the progression McGill recommends as the athletic endpoint of anti-rotation core training — not Pallof press. Load the obliques under real force.','Large weight difference — 50 yds, zero lean','Heaviest asymmetric load you can carry with square trunk','Light even carry — deload'],
+    'w-lsit':['3×max hold','3×max hold','3×max hold','2×20sec'],
+    'w-lsit-note':['L-sit → front lever tuck — hold L-sit then transition to tuck front lever hold. 20+ sec target each. This is elite calisthenics territory — takes time, be patient.','20+ sec L-sit, attempt front lever tuck hold','Front lever tuck hold attempts — hold as long as possible','Easy L-sit tuck — deload'],
+    'w-copenp':['3×40s ea','3×45s ea','3×45s ea weighted','2×25s ea'],
+    'w-copenp-note':['Copenhagen plank — feet elevated on bench. Phase 3: add weight plate on hip for extra lateral chain load (Harøy 2019: Copenhagen directly reduces lateral chain injury risk under heavy loading).','45 sec each side — add 10lb plate on hip','45 sec weighted — squeeze hard through full hold','No weight — shorter hold — deload'],
+    'f-inc':['135','140','145','135'],'f-inc-s':['4×8','4×8','4×8','2×8'],
+    'f-lat':['183','188','188','180'],'f-lat-s':['4×8','4×8','4×8','2×8'],
+    'f-dbohp':['50','52','55','50'],'f-dbohp-s':['4×8','4×8','4×8','2×8'],
+    'f-latr':['25','25','27','22'],'f-curl':['110','115','120','105'],
+    'f-skull':['62','65','67','58'],'f-rear':['115','120','120','105'],
+    'f-rdl':['205','210','215','200'],'f-rdl-grip':['bare+chalk','bare+chalk','bare+chalk','mixed'],'f-rdl-cls':['grip-b','grip-b','grip-b','grip-m'],
+    'f-hipthrust':['195','215','225','155'],
+    'f-ht-note':['Hip thrust Phase 3 — 3×8 strength scheme. These numbers should be heavy. The hip thrust 1RM for advanced trainees often exceeds their deadlift. Prioritize: full extension, no lower back hyperextension, 1-2 sec hold at top.','215 lbs — 3×8 — genuine strength work','225 lbs — max glute strength — this transfers everywhere','Light 155 — deload'],
+    'sat-wt':['45 lbs','45 lbs','45 lbs','25 lbs'],'sat-dist':['8 mi','8 mi','8 mi','3 mi easy'],
+    'sat-pinch':['2×45','2×45','2×45','2×35'],'sat-farm':['100','105','110','80'],
+    'tue-z2':['50 min','50 min','50 min','30 min'],
+    'tue-wrist':['20 lbs','20 lbs','20 lbs','15 lbs'],'tue-farm':['100 lbs','105 lbs','110 lbs','80 lbs'],
+    'thu-swim-dist':['1400m','1400m','1000m TIMED','800m easy'],
+    'thu-swim-sub':['Aerobic recovery — go when accessible','Aerobic recovery','Aerobic recovery','easy — breathing only'],
+    'thu-frontlever':['3×8s straddle','3×10s straddle','3×5s full attempt','2×8s tuck hold'],
+    'thu-fl-note':['Straddle front lever — both legs extended apart. Hold 8-10 sec. Attempt full front lever (legs together) last set. This is elite territory. Sommer: straddle → full typically 2–4 months of consistent practice.','10 sec straddle — attempt full last set','Full front lever attempts — even 2 sec counts as real progress','Easy tuck holds — deload'],
+    'thu-planchelean':['3×10 tuck hold','3×12 tuck hold','3×15 tuck hold','2×30s lean'],
+    'thu-pl-note':['Tuck planche holds — pull both knees up and hold. Phase 3: these should be getting longer each week. Feel the protracted scapulae and posterior pelvic tilt. Sommer: consistent tuck practice is non-negotiable for straddle planche.','12 tuck holds — hold as long as possible each attempt','15 holds — feel the full-body tension — this IS the planche skill pattern','Planche lean 30 sec — deload'],    'thu-tempo':['3×1mi @ 7:00','3×1mi @ 7:00','3×1mi @ 7:00','15 min easy'],'thu-tempo-name':['Intervals','Intervals','Intervals','Easy Run'],
+  }
+};
+
+// ═══ LOG EXERCISES ═══
+const DAYS={
+  mon:{name:'Upper Strength A',exercises:[
+    // Morning practice — logged here but done EVERY day before main session
+    {id:'hs_wrist',name:'Wrist Prep (Morning)',ts:1,tr:null,iw:0,inc:0,type:'cali',note:'Daily morning — 5 min wrist circuit before handstand'},
+    {id:'hs_practice',name:'Handstand Practice (Morning)',ts:1,tr:null,iw:0,inc:0,type:'cali',note:'P1: chest-to-wall → P2: back-to-wall + taps → P3: freestanding. Log max hold time (sec).'},
+    {id:'bench',name:'Bench Press',ts:4,tr:5,iw:140,inc:2.5,type:'upper'},
+    {id:'row',name:'Barbell Row',ts:4,tr:5,iw:115,inc:2.5,type:'upper'},
+    {id:'ohp',name:'Barbell OHP',ts:3,tr:8,iw:82,inc:2.5,type:'upper'},
+    {id:'pullups',name:'Pull-ups (dead hang)',ts:5,tr:null,iw:0,inc:0,type:'cali',note:'5×(max−2) — log reps/set'},
+    {id:'dips',name:'Dips',ts:4,tr:20,iw:0,inc:0,type:'cali',note:'BW → belt once 4×20 easy'},
+    {id:'facepu',name:'Face Pulls',ts:3,tr:15,iw:65,inc:2.5,type:'upper'},
+    {id:'curl_mon',name:'EZ Bar Curls (2 sets)',ts:2,tr:10,iw:55,inc:2.5,type:'upper',note:'2 sets only — 2×/week frequency per Schoenfeld 2016'},
+    {id:'dh_mon',name:'Dead Hangs',ts:3,tr:null,iw:0,inc:0,type:'grip',note:'log seconds'},
+    {id:'pinch_m',name:'Plate Pinch',ts:3,tr:null,iw:25,inc:0,type:'grip',note:'log hold time (sec)'},
+    // Core block (Sommer 2008; McGill 2010; McGill 2002)
+    {id:'hollow_hold',name:'Hollow Body Hold',ts:3,tr:null,iw:0,inc:0,type:'core',note:'log seconds each set — tuck knees if needed to start'},
+    {id:'suitcase_carry',name:'Suitcase Carry',ts:3,tr:null,iw:0,inc:0,type:'core',note:'One DB each hand — log weight and distance — zero trunk lean'},
+    {id:'side_plank_mon',name:'Side Plank',ts:3,tr:null,iw:0,inc:0,type:'core',note:'log seconds each side'},
+  ]},
+  wed:{name:'Lower Strength',exercises:[
+    // Morning practice (daily — log here too)
+    {id:'hs_wed',name:'Handstand (Morning)',ts:1,tr:null,iw:0,inc:0,type:'cali',note:'Daily 6AM — wrist prep + 15 min handstand work — log max hold'},
+    {id:'squat',name:'Squat',ts:4,tr:5,iw:210,inc:5,type:'lower'},
+    {id:'dl',name:'Deadlift',ts:3,tr:5,iw:215,inc:5,type:'lower',note:'P1 Straps → P2 Mixed → P3 Bare+Chalk'},
+    {id:'bss',name:'Bulgarian Split Squat',ts:3,tr:8,iw:50,inc:2.5,type:'lower',note:'DB per side'},
+    {id:'calf',name:'Calf Raises',ts:4,tr:15,iw:160,inc:5,type:'lower'},
+    // Core — all 3 planes (McGill 2010)
+    {id:'hlr',name:'Hanging Leg Raises / T2B',ts:3,tr:10,iw:0,inc:0,type:'core',note:'P1: slow HLR → P2: T2B → P3: weighted T2B — log reps'},
+    {id:'abwheel',name:'Ab Wheel / Dragon Flag',ts:3,tr:8,iw:0,inc:0,type:'core',note:'P1: kneeling → P2: standing → P3: dragon flag negative'},
+    {id:'offset_carry',name:'Offset Farmer Carry',ts:3,tr:null,iw:0,inc:0,type:'core',note:'Two different weights — log heavier hand weight and distance'},
+    {id:'lsit',name:'L-Sit Hold',ts:3,tr:null,iw:0,inc:0,type:'core',note:'log seconds each set — tuck → straight legs → front lever tuck'},
+    {id:'copenp',name:'Copenhagen Plank',ts:3,tr:null,iw:0,inc:0,type:'core',note:'log seconds each side — top foot on bench'},
+  ]},
+  thu:{name:'Swim + Calisthenics',exercises:[
+    // Morning practice (daily — log here too)
+    {id:'hs_thu',name:'Handstand (Morning)',ts:1,tr:null,iw:0,inc:0,type:'cali',note:'Daily 6AM — wrist prep + 15 min handstand work — log max hold'},
+    {id:'swim',name:'Swim',ts:1,tr:null,iw:0,inc:0,type:'cali',note:'P1:1000m P2:1200m P3:1400m — log time'},
+    {id:'scap_pu',name:'Scapular Pull-ups',ts:3,tr:10,iw:0,inc:0,type:'cali',note:'dead hang → retract/depress scaps, no elbow bend — serratus + lower trap'},
+    {id:'pu_wide',name:'Wide-Grip Pull-ups',ts:3,tr:null,iw:0,inc:0,type:'cali',note:'3×(max−2)'},
+    {id:'pu_neut',name:'Neutral-Grip Pull-ups',ts:3,tr:null,iw:0,inc:0,type:'cali',note:'3×(max−2)'},
+    {id:'push_thu',name:'Push-ups (max)',ts:5,tr:null,iw:0,inc:0,type:'cali',note:'log each set'},
+    {id:'dips_thu',name:'Dips',ts:4,tr:null,iw:0,inc:0,type:'cali',note:'4×(max−2)'},
+    {id:'hlr_thu',name:'Hanging Leg Raises',ts:3,tr:15,iw:0,inc:0,type:'core'},
+    {id:'tempo',name:'Tempo Run',ts:1,tr:null,iw:0,inc:0,type:'cardio',note:'P1:20min P2:6×400m P3:3×1mi@7:00'},
+    // Skill work (Fitts & Posner 1967 — specific practice required)
+    {id:'front_lever',name:'Front Lever Hold',ts:3,tr:null,iw:0,inc:0,type:'cali',note:'log seconds each set — P1: tuck → P2: straddle → P3: full attempt'},
+    {id:'planche_lean',name:'Planche Lean / Tuck Planche',ts:3,tr:null,iw:0,inc:0,type:'cali',note:'log seconds — P1-2: lean → P3: tuck planche holds'},
+  ]},
+  fri:{name:'Upper Hypertrophy B',exercises:[
+    // Morning practice (daily — log here too)
+    {id:'hs_fri',name:'Handstand (Morning)',ts:1,tr:null,iw:0,inc:0,type:'cali',note:'Daily 6AM — wrist prep + 15 min handstand work — log max hold'},
+    {id:'incline',name:'Incline Bench',ts:3,tr:10,iw:115,inc:2.5,type:'upper'},
+    {id:'latpull',name:'Lat Pulldown (wide)',ts:4,tr:10,iw:155,inc:5,type:'upper'},
+    {id:'dbohp',name:'DB Shoulder Press',ts:3,tr:10,iw:40,inc:2.5,type:'upper'},
+    {id:'latraise',name:'Lateral Raises',ts:4,tr:15,iw:20,inc:2.5,type:'upper'},
+    {id:'cable',name:'Cable Curls',ts:3,tr:12,iw:90,inc:5,type:'upper'},
+    {id:'skull',name:'Skull Crushers',ts:3,tr:10,iw:50,inc:2.5,type:'upper'},
+    {id:'reardelt',name:'Rear Delt Machine',ts:3,tr:15,iw:90,inc:5,type:'upper'},
+    {id:'rdl',name:'Romanian DL',ts:3,tr:8,iw:155,inc:5,type:'lower',note:'P1 Straps → P2 Mixed → P3 Bare'},
+    {id:'hip_thrust',name:'Hip Thrust',ts:3,tr:10,iw:95,inc:5,type:'lower',note:'Barbell across hips, upper back on bench — Contreras 2015: highest glute EMG of any exercise'},
+    {id:'pushmax',name:'Push-ups (max)',ts:5,tr:null,iw:0,inc:0,type:'cali',note:'log each set'},
+    // Core block (Sommer 2008; Boren et al. 2011; original workout)
+    {id:'abwheel_fri',name:'Ab Wheel / Dragon Flag (Fri)',ts:3,tr:8,iw:0,inc:0,type:'core',note:'P1-2: kneeling/standing rollout · P3: dragon flag negative — 2nd weekly ab wheel session (Schoenfeld 2016)'},
+    {id:'side_pl_hr',name:'Side Plank with Hip Raise',ts:3,tr:10,iw:0,inc:0,type:'core',note:'log reps each side — 1 sec hold at top'},
+    {id:'neck_ext',name:'Neck Extension (weighted)',ts:3,tr:12,iw:10,inc:2.5,type:'core',note:'log weight — 10lb plate on back of head'},
+  ]},
+  tue:{name:'Zone 2 + Grip',exercises:[
+    // Morning practice (daily — log here too)
+    {id:'hs_tue',name:'Handstand (Morning)',ts:1,tr:null,iw:0,inc:0,type:'cali',note:'Daily 6AM — wrist prep + 15 min handstand work — log max hold'},
+    {id:'z2run',name:'Zone 2 Run',ts:1,tr:null,iw:0,inc:0,type:'cardio',note:'P1:35min P2:45min P3:50min — 130–150bpm'},
+    {id:'dh_tue',name:'Dead Hangs',ts:3,tr:null,iw:0,inc:0,type:'grip',note:'log seconds'},
+    {id:'wrist',name:'Wrist Roller',ts:4,tr:null,iw:10,inc:2.5,type:'grip',note:'up+down=1 set'},
+    {id:'farmer',name:'Farmer Carries',ts:3,tr:null,iw:60,inc:5,type:'grip',note:'3×40 yds'},
+  ]},
+  sat:{name:'Ruck + Grip',exercises:[
+    // Morning practice (daily — log here too)
+    {id:'hs_sat',name:'Handstand (Morning)',ts:1,tr:null,iw:0,inc:0,type:'cali',note:'Daily 6AM — wrist prep + 15 min handstand work — log max hold'},
+    {id:'ruck',name:'Ruck',ts:1,tr:null,iw:25,inc:0,type:'ruck',note:'P1:5mi@25lb P2:6-7mi@35lb P3:8mi@45lb'},
+    {id:'pinch_s',name:'Plate Pinch',ts:3,tr:null,iw:25,inc:0,type:'grip',note:'log hold time'},
+    {id:'farm_s',name:'Farmer Carries',ts:3,tr:null,iw:60,inc:5,type:'grip'},
+    {id:'towelpu',name:'Towel Pull-ups',ts:2,tr:null,iw:0,inc:0,type:'cali',note:'log reps'},
+  ]},
+};
+
+// ═══ WARMUPS + COOLDOWNS ═══
+const WU={
+  mon:{note:'5–8 min. No static holds. Keep moving.',items:[{n:'Arm Circles',d:'10 fwd + 10 back — increase range each rep'},{n:'Band Pull-Aparts',d:'2×15 light band — full extension'},{n:'Shoulder CARs',d:'5 slow full rotations each shoulder'},{n:'Face Pull (light)',d:'1×20 @ 30–40% — prime rotator cuff'},{n:'Push-ups × 10',d:'Slow, controlled — prime pressing'},{n:'Bar Warm-up Sets',d:'2 sets bench @ 40–50%'}]},
+  wed:{note:'Hip and knee activation before heavy loading. Do not skip.',items:[{n:'Leg Swings',d:'10 fwd/back + 10 lateral — each leg'},{n:'Hip Circles',d:'10 each direction — each hip'},{n:'BW Squats × 10',d:'2 sets — slow, pause at bottom'},{n:'Goblet Squat × 10',d:'25 lbs — grooves depth before loading'},{n:'Hip Hinge (banded)',d:'10 reps — grooves DL pattern'},{n:'TKE — Left Knee',d:'2×15 each leg (band) — VMO activation'},{n:'Jump Squats 3×5 (Phase 2+)',d:'Bodyweight — explode through full extension, land soft. de Villarreal et al. (2010) + Stone et al. (2003): concurrent plyometric + strength = 15-20% greater power output than strength alone. Stone: power training is required for full athletic transfer — strength without power is incomplete. Skip in Phase 1.'},{n:'Bar Warm-up Sets',d:'2 sets squat @ 40–50%'},{n:'Brace + Breathe Practice',d:'McGill (2010): Valsalva maneuver on every heavy rep. Deep breath INTO BELLY before unrack, hold through sticking point, exhale at top. Creates intra-abdominal pressure = primary spinal protection. The dead bug on Monday trains this same bracing. No exceptions above 80% of your working weight.'}]},
+  thu:{note:'Shoulder and lat prep. Skin-the-cat first — always. 100m easy swim before working distance.',items:[{n:'Skin-the-Cat',d:'3 reps — dead hang, pull knees to chest, rotate through, extend to German hang, reverse. Escamilla et al. (2009): highest rotator cuff + serratus + lower trap activation of any bar exercise. Front lever + muscle-up foundation. Go slow. Stop if shoulder pain.'},{n:'Arm Swings (cross-body)',d:'20 reps — horizontal + vertical'},{n:'Shoulder Opener',d:'10 each — reach overhead, lat emphasis'},{n:'Easy Dead Hang',d:'2×10 sec — decompress shoulders after skin-the-cat'},{n:'100m Easy Swim',d:'60% effort — breathing rhythm before distance'}]},
+  fri:{note:'Same as Monday. Hypertrophy day still needs CNS priming.',items:[{n:'Arm Circles',d:'10 fwd + 10 back'},{n:'Band Pull-Aparts',d:'2×15 — prime rear delts'},{n:'Shoulder CARs',d:'5 slow full rotations each shoulder'},{n:'Incline Bar Warm-up',d:'1×12 @ 40%'},{n:'Lat Pulldown (light)',d:'1×15 @ 40%'}]},
+  tue:{note:'Short. Get HR moving before Zone 2.',items:[{n:'Brisk Walk — 3 min',d:'Raise HR to ~100 bpm before Zone 2'},{n:'Leg Swings',d:'10 fwd/back + 10 lateral — each leg'},{n:'High Knees × 20m',d:'Primes hip flexor ROM'},{n:'Wrist Circles',d:'10 each direction — prep for grip work'}]},
+  sat:{note:'Never load the ruck cold. Walk first, strap in second.',items:[{n:'5 min unloaded walk',d:'Get ankles, knees, hips moving'},{n:'Leg Swings',d:'10 each direction — each leg'},{n:'Hip Circles',d:'10 each direction'},{n:'Calf Raises × 20',d:'Unweighted — prep ankles'}]},
+};
+const CD={
+  mon:{items:[{n:'Chest Stretch',d:'Doorframe — 60 sec each side'},{n:'Lat Stretch',d:'Hang one arm — 30 sec each'},{n:'Forearm Flexors',d:'Pull fingers back — 60 sec each'},{n:'Wrist Circles',d:'10 each direction'}]},
+  wed:{items:[{n:'Hip Flexors',d:'Couch stretch — 90 sec each side'},{n:'Hamstrings',d:'Standing — 60 sec each'},{n:'Lower Back',d:'Child\'s pose — 60 sec'},{n:'Left Knee VMO',d:'TKE band — 2×15 each leg, always'}]},
+  thu:{items:[{n:'Shoulder Swimmers',d:'Cross-body + overhead — 60 sec each'},{n:'Lat Hang',d:'Both arms, fully relax — 30 sec'},{n:'Hip Flexors',d:'Lunge — 60 sec each side'}]},
+  fri:{items:[{n:'Tricep Stretch',d:'Overhead — 60 sec each arm'},{n:'Rear Delt',d:'Cross-body — 60 sec each'},{n:'Forearm Extensors',d:'Flex wrist down — 60 sec each'},{n:'Hip Flexors',d:'Lunge — 60 sec each'}]},
+  tue:{items:[{n:'Hip Flexors',d:'Lunge — 60 sec each (#1 post-run)'},{n:'Hamstrings',d:'Standing — 60 sec each'},{n:'Calves',d:'Against wall — 60 sec each'},{n:'Forearms',d:'Flexor + extensor — 2 min'}]},
+  sat:{items:[{n:'Hip Flexors',d:'Couch stretch — 90 sec each side (#1 post-ruck)'},{n:'Calves',d:'Against wall — 60 sec each'},{n:'Lower Back',d:'Child\'s pose — 90 sec'},{n:'Hamstrings',d:'Standing — 60 sec each'}]},
+};
+
+// ═══ STATE ═══
+let curPhase=1,curWeek=0,curDay='mon';
+let sessions=[],targets={},nutLogs=[],recLogs=[],mobChecked={};
+let curInputs={},foodRows=[];
+
+function loadState(){
+  try{sessions=JSON.parse(localStorage.getItem('fss_s')||'[]');}catch{sessions=[];}
+  try{targets=JSON.parse(localStorage.getItem('fss_t')||'{}');}catch{targets={};}
+  try{nutLogs=JSON.parse(localStorage.getItem('fss_n')||'[]');}catch{nutLogs=[];}
+  try{recLogs=JSON.parse(localStorage.getItem('fss_r')||'[]');}catch{recLogs=[];}
+  initT();
+}
+function saveState(){
+  localStorage.setItem('fss_s',JSON.stringify(sessions));
+  localStorage.setItem('fss_t',JSON.stringify(targets));
+  localStorage.setItem('fss_n',JSON.stringify(nutLogs));
+  localStorage.setItem('fss_r',JSON.stringify(recLogs));
+}
+function initT(){Object.values(DAYS).forEach(d=>d.exercises.forEach(ex=>{if(!targets[ex.id])targets[ex.id]={weight:ex.iw};}));}
+
+// ═══ AUTOREGULATION — UPDATED ═══
+// Rule: Complete all target reps on all sets → increase weight.
+// Miss 1 set → hold. Miss 2+ → drop 5%.
+// No longer requiring extra reps — completion alone earns the increase.
+function calcNext(ex,sets){
+  if(!ex.tr)return{weight:targets[ex.id].weight,reason:'free entry — log notes',change:0};
+  const t=ex.tr,inc=ex.inc||2.5,cur=targets[ex.id].weight;
+  if(!sets||!sets.some(s=>s.reps!==''))return{weight:cur,reason:'no data yet',change:0};
+  const done=sets.filter(s=>s.reps!==''&&s.reps!==null);
+  if(!done.length)return{weight:cur,reason:'no reps logged',change:0};
+  const missed=done.filter(s=>parseInt(s.reps)<t).length;
+  const allOver=done.every(s=>parseInt(s.reps)>=t+2);
+  if(missed>=2){const d=Math.round(cur*.95/2.5)*2.5;return{weight:d,reason:`missed ${missed} sets → −5%`,change:d-cur};}
+  if(missed===1)return{weight:cur,reason:'missed 1 set → hold, try again',change:0};
+  // Completed all sets
+  if(allOver){const n=Math.round((cur+inc*2)/2.5)*2.5;return{weight:n,reason:`all sets exceeded by 2+ → +${inc*2} lbs (double jump)`,change:n-cur};}
+  const n=Math.round((cur+inc)/2.5)*2.5;return{weight:n,reason:`completed all sets → +${inc} lbs`,change:n-cur};
+}
+
+// ═══ PLAN RENDERING ═══
+// ── EVIDENCE-BASED WEIGHT PROGRESSION ──
+// Maps plan data keys to exercise IDs
+const KEY_TO_EX={
+  'm-bench':'bench','m-row':'row','m-ohp':'ohp','m-face':'facepu',
+  'w-sq':'squat','w-dl':'dl','w-bss':'bss','w-calf':'calf',
+  'f-inc':'incline','f-lat':'latpull','f-dbohp':'dbohp','f-latr':'latraise',
+  'f-curl':'cable','f-skull':'skull','f-rear':'reardelt','f-rdl':'rdl',
+  'tue-wrist':'wrist','tue-farm':'farmer','sat-farm':'farm_s',
+  'f-hipthrust':'hip_thrust',
+  'm-curl-mon':'curl_mon',
+};
+// Default weights (used when no target set yet)
+const INIT_W={
+  bench:140,row:115,ohp:82,facepu:65,
+  squat:210,dl:215,bss:50,calf:160,
+  incline:115,latpull:155,dbohp:40,latraise:20,
+  cable:90,skull:50,reardelt:90,rdl:155,
+  wrist:10,farmer:60,farm_s:60,hip_thrust:95,curl_mon:55,
+};
+// Lower body gets 5 lb increments; upper gets 2.5 lb
+const EX_TYPE={
+  bench:'upper',row:'upper',ohp:'upper',facepu:'upper',
+  squat:'lower',dl:'lower',bss:'lower',calf:'lower',
+  incline:'upper',latpull:'upper',dbohp:'upper',latraise:'upper',
+  cable:'upper',skull:'upper',reardelt:'upper',rdl:'lower',
+  wrist:'upper',farmer:'lower',farm_s:'lower',hip_thrust:'lower',curl_mon:'upper',
+};
+// AMRAP on Phase 3 Week 1 main compounds only
+const AMRAP_EX=new Set(['bench','squat','ohp']);
+// Deload reps by phase (P1→3)
+const DELOAD_REPS=[3,3,2];
+
+// PHASE_JUMP = 1.108 (~10.8% per phase transition)
+// Evidence: Zourdos et al. (2016) DUP produces ~5% 1RM gain per 4-week phase
+// for intermediate trainees. Working weight also increases because intensity
+// rises: Phase 1 = 82% 1RM → Phase 2 = 85% → Phase 3 = 89% (Bompa & Haff 2009).
+// Combined effect: (1.05 projected 1RM gain) × (85/82 intensity ratio) ≈ 8.8%
+// Actual observed ratios from the calibrated program: P1→P2 = 10.7%, P2→P3 = 11.1%
+// Used value: 1.108 (midpoint, consistent with research range for this age/training age)
+const PHASE_JUMP=1.108;
+
+// ── EVIDENCE BASE (full citations) ──
+// Autoregulation: Helms et al. (2018) RIR-based autoregulation
+// Sets/reps: Rhea et al. (2003) MSSE 35(3) — 4 sets @ 80%+ optimal for trained athletes
+// Protein: Morton et al. (2018) Br J Sports Med 52(6) — 1.62 g/kg ceiling
+// Sleep: Dattilo et al. (2011) Med Hypotheses — GH peaks in SWS, sleep = training variable
+// DUP: Zourdos et al. (2016) JSCR 30(2)
+// Phase jump: Bompa & Haff (2009) Periodization — intensity progression
+// Running: Seiler & Tønnessen (2009) Sportscience 13 — 80/20 polarized
+// Grip: Knapik et al. (1997) Mil Med — load carriage adaptation
+// Concurrent: Wilson et al. (2012) JSCR 26(8) — strength before cardio
+// Core planes: McGill (2010) J Strength Cond Res — 3-plane stability model
+// Hollow body: Sommer (2008) GymnasticBodies — foundation calisthenics position
+// Dead bug: McGill (2010) — spine bracing + breathing pattern
+// Side plank: McGill (2002) J Orthop Sports Phys Ther — QL + oblique without compression
+// HLR: Escamilla et al. (2010) JSCR — highest RA + oblique activation
+// Ab wheel: Youdas et al. (2010) JOSPT — superior to planks for anti-extension
+// Pallof: Kibler et al. (2006) J Bone Joint Surg — anti-rotation for force transfer
+// Copenhagen: Harøy et al. (2019) Orthop J Sports Med — highest adductor+oblique activation
+// Boren 2011: Boren et al. (2011) JOSPT — glute med activation, hip abduction
+// Scapular: Escamilla et al. (2009) J Orthop Sports Phys Ther — serratus + lower trap
+// Explosive: de Villarreal et al. (2010; 2011) — plyometric + strength synergy
+// Stone 2003: Stone et al. (2003) NSCA — power training required for athletic transfer
+// Rotator cuff: Reinold et al. (2009) J Shoulder Elbow Surg — face pull = best exercise
+// BSS: McCurdy et al. (2010) JSCR — similar activation to bilateral, less spinal load
+// Schoenfeld 2016: Schoenfeld et al. (2016) — higher frequency = better hypertrophy
+// Tan 1999: Tan (1999) — combined lower session, reduce DL volume
+
+
+
+function calcPlanWeight(exId){
+  const userW=(targets[exId]?.weight)||INIT_W[exId];
+  if(!userW) return null;
+  const inc=EX_TYPE[exId]==='lower'?5:2.5;
+  // Phase 1 base = user's current weight
+  // Phase 2 base = user weight × 1.108 (evidence: DUP phase transition)
+  // Phase 3 base = Phase 2 base × 1.108
+  const phaseBase=Math.round((userW*Math.pow(PHASE_JUMP,curPhase-1))/2.5)*2.5;
+  if(curWeek===3){
+    // Deload: week 2 weight, reduced reps
+    const deloadW=Math.round((phaseBase+inc)/2.5)*2.5;
+    return `${deloadW}×${DELOAD_REPS[curPhase-1]}`;
+  }
+  const w=Math.round((phaseBase+curWeek*inc)/2.5)*2.5;
+  const amrap=(curPhase===3&&curWeek===0&&AMRAP_EX.has(exId))?' +AMRAP':'';
+  return `${w}${amrap}`;
+}
+
+function g(key){
+  // For weight keys: use evidence-based phase calculation from user's targets
+  const exId=KEY_TO_EX[key];
+  if(exId&&INIT_W[exId]){
+    const w=calcPlanWeight(exId);
+    if(w!==null) return w;
+  }
+  // For all other keys (schemes, cardio, core descriptions etc): use plan data
+  const v=PD[curPhase][key];
+  return Array.isArray(v)?v[curWeek]:(v||'');
+}
+function buildPlan(dayId){
+  const wu=WU[dayId],cd=CD[dayId];
+  const wuH=wu?`<div class="sec"><div class="sec-hd wu" onclick="toggleSec(this)"><span class="sec-title">⚡ Dynamic Warmup</span><span class="sec-arr">▶</span></div><div class="sec-body"><div class="sec-note">${wu.note}</div>${wu.items.map(i=>`<div class="wu-item"><div class="wu-dot"></div><div><div class="item-name">${i.n} <a class="demo-btn" onclick="demo(\'${i.n}\')" title="Watch demo"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></a></div><div class="item-detail">${i.d}</div></div></div>`).join('')}</div></div>`:'';
+  const cdH=cd?`<div class="sec"><div class="sec-hd cd" onclick="toggleSec(this)"><span class="sec-title">Post-Workout Stretch — 10 min</span><span class="sec-arr">▶</span></div><div class="sec-body"><div class="sec-note">Static holds while warm — this is when flexibility adapts.</div>${cd.items.map(i=>`<div class="cd-item"><div class="cd-dot"></div><div><div class="item-name">${i.n} <a class="demo-btn" onclick="demo(\'${i.n}\')" title="Watch demo"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></a></div><div class="item-detail">${i.d}</div></div></div>`).join('')}</div></div>`:'';
+  const dlGrip=g('w-dl-grip'),dlCls=g('w-dl-cls'),rdlGrip=g('f-rdl-grip'),rdlCls=g('f-rdl-cls');
+  const dB=curWeek===3?`<div class="deload-banner"><div class="dl-title">Deload Week</div><div class="dl-text">50% volume — same weights, fewer sets. Zone 2 only. Recovery priority.</div></div>`:'';
+  const dayNames={mon:'Upper Strength A',tue:'Zone 2 + Grip',wed:'Lower Strength',thu:'Swim + Calisthenics',fri:'Upper Hypertrophy B',sat:'Ruck + Grip',sun:'Active Recovery'};
+  const dayMeta={mon:'Monday · Crunch · 4–6 PM',tue:'Tuesday · Outdoors + Home · 6:30 AM',wed:'Wednesday · Crunch · 4–6 PM',thu:'Thursday · Pool 7:30 AM · Home 2 PM',fri:'Friday · Crunch · 4–6 PM',sat:'Saturday · Outdoors · 8 AM',sun:'Sunday · Home · Flexible'};
+  const workouts={
+    mon:`${wuH}<div class="sec"><div class="sec-hd wk" onclick="toggleSec(this)"><span class="sec-title">Workout</span><span class="sec-arr o">▶</span></div><div class="sec-body o">
+      <div class="subsec">Strength</div>
+      <div class="exrow"><div class="exl"><div class="exname">Bench Press <a class="demo-btn" onclick="demo('Bench Press')" title="Watch demo"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></a></div></div><div class="exr"><div class="exscheme">4×5</div><div class="exwt">${g('m-bench')} lbs</div></div></div>
+      <div class="exrow"><div class="exl"><div class="exname">Barbell Row <a class="demo-btn" onclick="demo('Barbell Row')" title="Watch demo"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></a></div></div><div class="exr"><div class="exscheme">4×5</div><div class="exwt">${g('m-row')} lbs</div></div></div>
+      <div class="exrow"><div class="exl"><div class="exname">Barbell OHP <a class="demo-btn" onclick="demo('Barbell OHP')" title="Watch demo"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></a></div></div><div class="exr"><div class="exscheme">${g('m-ohp-s')}</div><div class="exwt">${g('m-ohp')} lbs</div></div></div>
+      <div class="subsec">Calisthenics</div>
+      <div class="exrow"><div class="exl"><div class="exname">Pull-ups (dead hang) <a class="demo-btn" onclick="demo('Pull-ups (dead hang)')" title="Watch demo"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></a></div><div class="exsub">never to failure</div></div><div class="exr"><div class="exscheme">5×(max−2)</div><div class="exwt"><span class="grip grip-bw">BW</span></div></div></div>
+      <div class="exrow"><div class="exl"><div class="exname">Dips <a class="demo-btn" onclick="demo('Dips')" title="Watch demo"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></a></div><div class="exsub">${g('m-dips-sub')}</div></div><div class="exr"><div class="exscheme">${g('m-dips-s')}</div><div class="exwt">${g('m-dips')}</div></div></div>
+      <div class="subsec">Shoulder Health + Bicep Frequency</div>
+      <div class="exrow"><div class="exl"><div class="exname">Face Pulls <a class="demo-btn" onclick="demo('Face Pulls')" title="Watch demo"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></a></div></div><div class="exr"><div class="exscheme">3×15</div><div class="exwt">${g('m-face')} lbs</div></div></div>
+      <div class="exrow"><div class="exl"><div class="exname">EZ Bar Curls <a class="demo-btn" onclick="demo('EZ Bar Curls')" title="Watch demo"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></a></div><div class="exsub">${g('m-curl-note')}</div></div><div class="exr"><div class="exscheme">2×10</div><div class="exwt">${g('m-curl-mon')} lbs</div></div></div>
+      <div class="subsec">Grip</div>
+      <div class="exrow"><div class="exl"><div class="exname">Dead Hangs <a class="demo-btn" onclick="demo('Dead Hangs')" title="Watch demo"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></a></div><div class="exsub">log seconds each set</div></div><div class="exr"><div class="exscheme">3×max</div><div class="exwt"><span class="grip grip-b">bare</span></div></div></div>
+      <div class="exrow"><div class="exl"><div class="exname">Plate Pinch <a class="demo-btn" onclick="demo('Plate Pinch')" title="Watch demo"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></a></div><div class="exsub">log hold time (sec)</div></div><div class="exr"><div class="exscheme">3×30s</div><div class="exwt">${g('m-pinch')} lbs</div></div></div>
+      <div class="subsec">Core — Hollow Body + Loaded Carry + Lateral Chain (~8 min)</div>
+      <div class="exrow"><div class="exl"><div class="exname">Hollow Body Hold <a class="demo-btn" onclick="demo('Hollow Body Hold')" title="Watch demo"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></a></div><div class="exsub">${g('mon-hollow-note')}</div></div><div class="exr"><div class="exscheme">${g('mon-hollow')}</div><div class="exwt" style="font-size:10px">log secs</div></div></div>
+      <div class="exrow"><div class="exl"><div class="exname">Suitcase Carry <a class="demo-btn" onclick="demo('Farmer Carries')" title="Watch demo"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></a></div><div class="exsub">${g('mon-suitcase-note')}</div></div><div class="exr"><div class="exscheme">${g('mon-suitcase')}</div></div></div>
+      <div class="exrow"><div class="exl"><div class="exname">Side Plank <a class="demo-btn" onclick="demo('Side Plank')" title="Watch demo"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></a></div><div class="exsub">${g('mon-sidepl-note')}</div></div><div class="exr"><div class="exscheme">${g('mon-sidepl')}</div><div class="exwt" style="font-size:10px">each side</div></div></div>
+    </div></div>${cdH}`,
+
+    tue:`${wuH}<div class="sec"><div class="sec-hd wk" onclick="toggleSec(this)"><span class="sec-title">Workout</span><span class="sec-arr o">▶</span></div><div class="sec-body o">
+      <div class="subsec">Run — HRM Pro Plus</div>
+      <div class="exrow"><div class="exl"><div class="exname">Zone 2 Run <a class="demo-btn" onclick="demo('Zone 2 Run')" title="Watch demo"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></a></div><div class="exsub">130–150 bpm · run by HR, not pace</div></div><div class="exr"><div class="exscheme">${g('tue-z2')}</div><div class="exwt">~9:30–10:30/mi</div></div></div>
+      <div class="subsec">Grip — Home</div>
+      <div class="exrow"><div class="exl"><div class="exname">Dead Hangs <a class="demo-btn" onclick="demo('Dead Hangs')" title="Watch demo"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></a></div><div class="exsub">log seconds</div></div><div class="exr"><div class="exscheme">3×max</div><div class="exwt"><span class="grip grip-b">bare</span></div></div></div>
+      <div class="exrow"><div class="exl"><div class="exname">Wrist Roller <a class="demo-btn" onclick="demo('Wrist Roller')" title="Watch demo"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></a></div><div class="exsub">up+down = 1 set</div></div><div class="exr"><div class="exscheme">4×up+dn</div><div class="exwt">${g('tue-wrist')}</div></div></div>
+      <div class="exrow"><div class="exl"><div class="exname">Farmer Carries <a class="demo-btn" onclick="demo('Farmer Carries')" title="Watch demo"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></a></div><div class="exsub">40 yds each set</div></div><div class="exr"><div class="exscheme">3×40 yds</div><div class="exwt">${g('tue-farm')}</div></div></div>
+    </div></div>${cdH}`,
+
+    wed:`${wuH}<div class="sec"><div class="sec-hd wk" onclick="toggleSec(this)"><span class="sec-title">Workout</span><span class="sec-arr o">▶</span></div><div class="sec-body o">
+      <div class="subsec">Primary Compounds</div>
+      <div class="exrow"><div class="exl"><div class="exname">Squat <a class="demo-btn" onclick="demo('Squat')" title="Watch demo"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></a></div><div class="exsub">Big belly breath before unrack, hold through hole, exhale at top. Every rep.</div></div><div class="exr"><div class="exscheme">4×5</div><div class="exwt">${g('w-sq')} lbs</div></div></div>
+      <div class="exrow"><div class="exl"><div class="exname">Deadlift <a class="demo-btn" onclick="demo('Deadlift')" title="Watch demo"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></a></div><div class="exsub">P1 Straps → P2 Mixed → P3 Bare+Chalk &middot; Brace hard before every rep &mdash; Valsalva, hold through the pull</div></div><div class="exr"><div class="exscheme">3×5</div><div class="exwt">${g('w-dl')} lbs</div><div><span class="grip ${dlCls}">${dlGrip}</span></div></div></div>
+      <div class="subsec">Accessories</div>
+      <div class="exrow"><div class="exl"><div class="exname">Bulgarian Split Squat <a class="demo-btn" onclick="demo('Bulgarian Split Squat')" title="Watch demo"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></a></div><div class="exsub">DB weight — per side</div></div><div class="exr"><div class="exscheme">3×8 ea</div><div class="exwt">${g('w-bss')} lbs</div></div></div>
+      <div class="exrow"><div class="exl"><div class="exname">Calf Raises <a class="demo-btn" onclick="demo('Calf Raises')" title="Watch demo"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></a></div></div><div class="exr"><div class="exscheme">4×15</div><div class="exwt">${g('w-calf')} lbs</div></div></div>
+      <div class="subsec">Core — Anti-Extension + Hip Flexion (calisthenics strength)</div>
+      <div class="exrow"><div class="exl"><div class="exname">Hanging Leg Raises / T2B <a class="demo-btn" onclick="demo('Hanging Leg Raises / T2B')" title="Watch demo"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></a></div><div class="exsub">${g('w-hlr-note')}</div></div><div class="exr"><div class="exscheme">${g('w-hlr')}</div></div></div>
+      <div class="exrow"><div class="exl"><div class="exname">Ab Wheel / Dragon Flag <a class="demo-btn" onclick="demo('Ab Wheel / Dragon Flag')" title="Watch demo"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></a></div><div class="exsub">${g('w-abwheel-note')}</div></div><div class="exr"><div class="exscheme">${g('w-abwheel')}</div></div></div>
+      <div class="subsec">Core — Anti-Rotation + Anti-Lateral Flexion (loaded carry — McGill 2002 progression)</div>
+      <div class="exrow"><div class="exl"><div class="exname">Offset Farmer Carry <a class="demo-btn" onclick="demo('Farmer Carries')" title="Watch demo"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></a></div><div class="exsub">${g('w-offsetcarry-note')}</div></div><div class="exr"><div class="exscheme">${g('w-offsetcarry')}</div></div></div>
+      <div class="exrow"><div class="exl"><div class="exname">Copenhagen Plank <a class="demo-btn" onclick="demo('Copenhagen Plank')" title="Watch demo"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></a></div><div class="exsub">${g('w-copenp-note')}</div></div><div class="exr"><div class="exscheme">${g('w-copenp')}</div><div class="exwt" style="font-size:10px">each side</div></div></div>
+      <div class="subsec">Core — Compression Strength (L-sit → front lever prerequisite)</div>
+      <div class="exrow"><div class="exl"><div class="exname">L-Sit Hold <a class="demo-btn" onclick="demo('L-Sit Hold')" title="Watch demo"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></a></div><div class="exsub">${g('w-lsit-note')}</div></div><div class="exr"><div class="exscheme">${g('w-lsit')}</div><div class="exwt" style="font-size:10px">log secs</div></div></div>
+    </div></div>${cdH}`,
+
+    thu:`${wuH}<div class="sec"><div class="sec-hd wk" onclick="toggleSec(this)"><span class="sec-title">Workout</span><span class="sec-arr o">▶</span></div><div class="sec-body o">
+      <div class="subsec">AM — Mary T. Meagher · 201 Reservoir Rd · (502) 897-9949</div>
+      <div class="exrow"><div class="exl"><div class="exname">Swim — Freestyle <a class="demo-btn" onclick="demo('Swim — Freestyle')" title="Watch demo"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></a></div><div class="exsub">${g('thu-swim-sub')}</div></div><div class="exr"><div class="exscheme">${g('thu-swim-dist')}</div><div class="exwt">log time</div></div></div>
+      <div class="subsec">PM — Skill Practice FIRST · then Volume (Magill &amp; Anderson 2014: skill needs fresh NS)</div>
+      <div class="exrow"><div class="exl"><div class="exname">Front Lever Hold <a class="demo-btn" onclick="demo('Front Lever Hold')" title="Watch demo"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></a></div><div class="exsub">${g('thu-fl-note')}</div></div><div class="exr"><div class="exscheme">${g('thu-frontlever')}</div><div class="exwt" style="font-size:10px">log secs</div></div></div>
+      <div class="exrow"><div class="exl"><div class="exname">Planche Lean / Tuck Planche <a class="demo-btn" onclick="demo('Planche Lean / Tuck Planche')" title="Watch demo"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></a></div><div class="exsub">${g('thu-pl-note')}</div></div><div class="exr"><div class="exscheme">${g('thu-planchelean')}</div><div class="exwt" style="font-size:10px">log secs</div></div></div>
+      <div class="subsec">Strength Volume</div>
+      <div class="exrow"><div class="exl"><div class="exname">Scapular Pull-ups <a class="demo-btn" onclick="demo('Scapular Pull-ups')" title="Watch demo"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></a></div><div class="exsub">Dead hang → retract/depress scaps, no elbow bend, hold 2 sec. Escamilla et al. (2009): serratus + lower trap — front lever + muscle-up foundation.</div></div><div class="exr"><div class="exscheme">3×10</div><div class="exwt"><span class="grip grip-bw">BW</span></div></div></div>
+      <div class="exrow"><div class="exl"><div class="exname">Wide-Grip Pull-ups <a class="demo-btn" onclick="demo('Wide-Grip Pull-ups')" title="Watch demo"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></a></div></div><div class="exr"><div class="exscheme">3×(max−2)</div><div class="exwt"><span class="grip grip-bw">BW</span></div></div></div>
+      <div class="exrow"><div class="exl"><div class="exname">Neutral-Grip Pull-ups <a class="demo-btn" onclick="demo('Neutral-Grip Pull-ups')" title="Watch demo"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></a></div></div><div class="exr"><div class="exscheme">3×(max−2)</div><div class="exwt"><span class="grip grip-bw">BW</span></div></div></div>
+      <div class="exrow"><div class="exl"><div class="exname">Push-ups <a class="demo-btn" onclick="demo('Push-ups')" title="Watch demo"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></a></div><div class="exsub">P1: max-effort · P2+: 2 sets explosive (clapping push-ups), 3 sets max. de Villarreal et al. (2011).</div></div><div class="exr"><div class="exscheme">5×max</div><div class="exwt"><span class="grip grip-bw">BW</span></div></div></div>
+      <div class="exrow"><div class="exl"><div class="exname">Dips <a class="demo-btn" onclick="demo('Dips')" title="Watch demo"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></a></div></div><div class="exr"><div class="exscheme">4×(max−2)</div><div class="exwt"><span class="grip grip-bw">BW</span></div></div></div>
+      <div class="exrow"><div class="exl"><div class="exname">Hanging Leg Raises <a class="demo-btn" onclick="demo('Hanging Leg Raises')" title="Watch demo"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></a></div></div><div class="exr"><div class="exscheme">3×15</div><div class="exwt"><span class="grip grip-bw">BW</span></div></div></div>
+      <div class="subsec">${g('thu-tempo-name')}</div>
+      <div class="exrow"><div class="exl"><div class="exname">${g('thu-tempo-name')}</div><div class="exsub">P1: 8:00/mi tempo · P2: 6×400m @ 6:30 · P3: 3×1mi @ 7:00</div></div><div class="exr"><div class="exscheme">${g('thu-tempo')}</div></div></div>
+    </div></div>${cdH}`,
+
+    fri:`${wuH}<div class="sec"><div class="sec-hd wk" onclick="toggleSec(this)"><span class="sec-title">Workout</span><span class="sec-arr o">▶</span></div><div class="sec-body o">
+      <div class="subsec">Upper Push / Pull</div>
+      <div class="exrow"><div class="exl"><div class="exname">Incline Bench <a class="demo-btn" onclick="demo('Incline Bench')" title="Watch demo"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></a></div></div><div class="exr"><div class="exscheme">${g('f-inc-s')}</div><div class="exwt">${g('f-inc')} lbs</div></div></div>
+      <div class="exrow"><div class="exl"><div class="exname">Lat Pulldown (wide) <a class="demo-btn" onclick="demo('Lat Pulldown (wide)')" title="Watch demo"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></a></div></div><div class="exr"><div class="exscheme">${g('f-lat-s')}</div><div class="exwt">${g('f-lat')} lbs</div></div></div>
+      <div class="exrow"><div class="exl"><div class="exname">DB Shoulder Press <a class="demo-btn" onclick="demo('DB Shoulder Press')" title="Watch demo"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></a></div></div><div class="exr"><div class="exscheme">${g('f-dbohp-s')}</div><div class="exwt">${g('f-dbohp')} lbs</div></div></div>
+      <div class="exrow"><div class="exl"><div class="exname">Lateral Raises <a class="demo-btn" onclick="demo('Lateral Raises')" title="Watch demo"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></a></div></div><div class="exr"><div class="exscheme">4×15</div><div class="exwt">${g('f-latr')} lbs</div></div></div>
+      <div class="subsec">Arms</div>
+      <div class="exrow"><div class="exl"><div class="exname">Cable Curls <a class="demo-btn" onclick="demo('Cable Curls')" title="Watch demo"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></a></div></div><div class="exr"><div class="exscheme">3×12</div><div class="exwt">${g('f-curl')} lbs</div></div></div>
+      <div class="exrow"><div class="exl"><div class="exname">Skull Crushers <a class="demo-btn" onclick="demo('Skull Crushers')" title="Watch demo"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></a></div></div><div class="exr"><div class="exscheme">3×10</div><div class="exwt">${g('f-skull')} lbs</div></div></div>
+      <div class="subsec">Posterior Delt + Chain</div>
+      <div class="exrow"><div class="exl"><div class="exname">Rear Delt Machine <a class="demo-btn" onclick="demo('Rear Delt Machine')" title="Watch demo"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></a></div></div><div class="exr"><div class="exscheme">3×15</div><div class="exwt">${g('f-rear')} lbs</div></div></div>
+      <div class="exrow"><div class="exl"><div class="exname">Romanian DL <a class="demo-btn" onclick="demo('Romanian DL')" title="Watch demo"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></a></div><div class="exsub">P1 Straps → P2 Mixed → P3 Bare</div></div><div class="exr"><div class="exscheme">3×8</div><div class="exwt">${g('f-rdl')} lbs</div><div><span class="grip ${rdlCls}">${rdlGrip}</span></div></div></div>
+      <div class="exrow"><div class="exl"><div class="exname">Hip Thrust <a class="demo-btn" onclick="demo('Hip Thrust')" title="Watch demo"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></a></div><div class="exsub">${g('f-ht-note')}</div></div><div class="exr"><div class="exscheme" id="f-ht-s">3×10</div><div class="exwt">${g('f-hipthrust')} lbs</div></div></div>
+      <div class="subsec">Finisher</div>
+      <div class="exrow"><div class="exl"><div class="exname">Push-ups <a class="demo-btn" onclick="demo('Push-ups')" title="Watch demo"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></a></div><div class="exsub">log each set</div></div><div class="exr"><div class="exscheme">5×max</div><div class="exwt"><span class="grip grip-bw">BW</span></div></div></div>
+      <div class="subsec">Core — Hollow Body + Lateral Chain + Neck (~10 min)</div>
+      <div class="exrow"><div class="exl"><div class="exname">Ab Wheel / Dragon Flag <a class="demo-btn" onclick="demo('Ab Wheel / Dragon Flag')" title="Watch demo"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></a></div><div class="exsub">${g('fri-abwheel2-note')}</div></div><div class="exr"><div class="exscheme">${g('fri-abwheel2')}</div></div></div>
+      <div class="exrow"><div class="exl"><div class="exname">Side Plank + Hip Raise <a class="demo-btn" onclick="demo('Side Plank + Hip Raise')" title="Watch demo"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></a></div><div class="exsub">${g('fri-sideplhr-note')}</div></div><div class="exr"><div class="exscheme">${g('fri-sideplhr')}</div><div class="exwt" style="font-size:10px">each side</div></div></div>
+      <div class="exrow"><div class="exl"><div class="exname">Neck Extension (weighted) <a class="demo-btn" onclick="demo('Neck Extension (weighted)')" title="Watch demo"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></a></div><div class="exsub">${g('fri-neck-note')}</div></div><div class="exr"><div class="exscheme">${g('fri-neck')}</div><div class="exwt">10→15 lbs</div></div></div>
+    </div></div>${cdH}`,
+
+    sat:`${wuH}<div class="sec"><div class="sec-hd wk" onclick="toggleSec(this)"><span class="sec-title">Workout</span><span class="sec-arr o">▶</span></div><div class="sec-body o">
+      <div class="subsec">Load Carriage</div>
+      <div class="exrow"><div class="exl"><div class="exname">Ruck <a class="demo-btn" onclick="demo('Ruck')" title="Watch demo"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></a></div><div class="exsub">HR under 150 bpm — log miles + time</div></div><div class="exr"><div class="exscheme">${g('sat-dist')}</div><div class="exwt">${g('sat-wt')}</div></div></div>
+      <div class="subsec">Post-Ruck Grip</div>
+      <div class="exrow"><div class="exl"><div class="exname">Plate Pinch <a class="demo-btn" onclick="demo('Plate Pinch')" title="Watch demo"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></a></div><div class="exsub">log hold time (sec)</div></div><div class="exr"><div class="exscheme">3×35s</div><div class="exwt">${g('sat-pinch')} lbs</div></div></div>
+      <div class="exrow"><div class="exl"><div class="exname">Farmer Carries <a class="demo-btn" onclick="demo('Farmer Carries')" title="Watch demo"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></a></div><div class="exsub">40 yds each</div></div><div class="exr"><div class="exscheme">3×40 yds</div><div class="exwt">${g('sat-farm')} lbs</div></div></div>
+      <div class="exrow"><div class="exl"><div class="exname">Towel Pull-ups <a class="demo-btn" onclick="demo('Towel Pull-ups')" title="Watch demo"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></a></div><div class="exsub">log reps</div></div><div class="exr"><div class="exscheme">2×max</div><div class="exwt"><span class="grip grip-bw">BW</span></div></div></div>
+    </div></div>${cdH}`,
+
+    sun:`<div class="sec"><div class="sec-hd wk" onclick="toggleSec(this)"><span class="sec-title">Full Mobility — 45–60 min</span><span class="sec-arr o">▶</span></div><div class="sec-body o">
+      <div class="sec-note">Static holds, 60–90 sec each. Deep work. Take your time.</div>
+      <div class="subsec">Hips + Lower Body</div>
+      <div class="exrow"><div class="exl"><div class="exname">Deep Lunge Hold <a class="demo-btn" onclick="demo('Deep Lunge Hold')" title="Watch demo"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></a></div></div><div class="exr"><div class="exscheme">2 min</div><div class="exwt">each side</div></div></div>
+      <div class="exrow"><div class="exl"><div class="exname">Couch Stretch <a class="demo-btn" onclick="demo('Couch Stretch')" title="Watch demo"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></a></div></div><div class="exr"><div class="exscheme">90 sec</div><div class="exwt">each side</div></div></div>
+      <div class="exrow"><div class="exl"><div class="exname">Pigeon Stretch <a class="demo-btn" onclick="demo('Pigeon Stretch')" title="Watch demo"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></a></div></div><div class="exr"><div class="exscheme">90 sec</div><div class="exwt">each side</div></div></div>
+      <div class="exrow"><div class="exl"><div class="exname">Standing Hamstring <a class="demo-btn" onclick="demo('Standing Hamstring')" title="Watch demo"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></a></div></div><div class="exr"><div class="exscheme">60 sec</div><div class="exwt">each side</div></div></div>
+      <div class="subsec">Upper Body</div>
+      <div class="exrow"><div class="exl"><div class="exname">Foam Roller T-Spine <a class="demo-btn" onclick="demo('Foam Roller T-Spine')" title="Watch demo"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></a></div></div><div class="exr"><div class="exscheme">2 min</div><div class="exwt">thoracic extension</div></div></div>
+      <div class="exrow"><div class="exl"><div class="exname">Shoulder Cross-Body <a class="demo-btn" onclick="demo('Shoulder Cross-Body')" title="Watch demo"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></a></div></div><div class="exr"><div class="exscheme">60 sec</div><div class="exwt">each side</div></div></div>
+      <div class="exrow"><div class="exl"><div class="exname">Swimmers Stretch <a class="demo-btn" onclick="demo('Swimmers Stretch')" title="Watch demo"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></a></div></div><div class="exr"><div class="exscheme">60 sec</div><div class="exwt">each side</div></div></div>
+      <div class="subsec">Left Knee — Never Skip</div>
+      <div class="exrow"><div class="exl"><div class="exname">TKE (band) <a class="demo-btn" onclick="demo('TKE (band)')" title="Watch demo"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></a></div><div class="exsub">VMO activation — focus on left knee</div></div><div class="exr"><div class="exscheme">3×15</div><div class="exwt">each leg</div></div></div>
+      <div class="subsec">Wrists + Grip Health</div>
+      <div class="exrow"><div class="exl"><div class="exname">Forearm Flexors <a class="demo-btn" onclick="demo('Forearm Flexors')" title="Watch demo"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></a></div></div><div class="exr"><div class="exscheme">60 sec</div><div class="exwt">each arm</div></div></div>
+      <div class="exrow"><div class="exl"><div class="exname">Forearm Extensors <a class="demo-btn" onclick="demo('Forearm Extensors')" title="Watch demo"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></a></div></div><div class="exr"><div class="exscheme">60 sec</div><div class="exwt">each arm</div></div></div>
+      <div class="exrow"><div class="exl"><div class="exname">Wrist Circles <a class="demo-btn" onclick="demo('Wrist Circles')" title="Watch demo"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></a></div></div><div class="exr"><div class="exscheme">10</div><div class="exwt">each direction</div></div></div>
+      <div class="subsec">GTG — 3 sets only</div>
+      <div class="exrow"><div class="exl"><div class="exname">Pull-ups + Push-ups</div><div class="exsub">3 sets only — sub-maximal always</div></div><div class="exr"><div class="exscheme">3 sets</div><div class="exwt"><span class="grip grip-bw">BW</span></div></div></div>
+    </div></div>`,
+  };
+  return`<div class="day-title">${{mon:'Upper Strength A',tue:'Zone 2 + Grip',wed:'Lower Strength',thu:'Swim + Calisthenics',fri:'Upper Hypertrophy B',sat:'Ruck + Grip',sun:'Active Recovery'}[dayId]}</div><div class="day-meta">${{mon:'Monday · Crunch · 4–6 PM',tue:'Tuesday · Outdoors + Home · 6:30 AM',wed:'Wednesday · Crunch · 4–6 PM',thu:'Thursday · Pool 7:30 AM · Home 2 PM',fri:'Friday · Crunch · 4–6 PM',sat:'Saturday · Outdoors · 8 AM',sun:'Sunday · Home · Flexible'}[dayId]}</div>${dB}<div class="sec" style="margin-top:0"><div class="sec-hd" style="background:rgba(122,171,53,.08);border:1px solid rgba(122,171,53,.2);border-radius:4px" onclick="toggleSec(this)"><span class="sec-title" style="color:var(--acc)">⚡ Morning Practice — 6:00 AM · Every Day</span><span class="sec-arr">▶</span></div><div class="sec-body"><div class="sec-note">15–20 min total. Done before GTG and before any main session. The hollow body hold you train Mon/Fri IS the handstand position — these reinforce each other directly. Schmidt & Lee (2011): daily distributed practice produces superior motor skill acquisition vs. 3×/week.</div><div class="subsec">Wrist Conditioning — 5 min (non-negotiable first)</div><div class="exrow"><div class="exl"><div class="exname">Wrist Prep Circuit <a class="demo-btn" onclick="demo('Wrist Prep Circuit')" title="Watch demo"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></a></div><div class="exsub">${g('hs-wrist-note')}</div></div><div class="exr"><div class="exscheme">${g('hs-wrist')}</div></div></div><div class="subsec">Handstand Work — 15 min</div><div class="exrow"><div class="exl"><div class="exname">Handstand Practice <a class="demo-btn" onclick="demo('Handstand Practice')" title="Watch demo"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></a></div><div class="exsub">${g('hs-note')}</div></div><div class="exr"><div class="exscheme">${g('hs-work')}</div><div class="exwt" style="font-size:10px">log max hold sec</div></div></div></div></div>${workouts[dayId]||''}`;
+}
+
+function renderPlan(){
+  document.getElementById('plan-day-container').innerHTML=buildPlan(curDay);
+  const d=PD[curPhase];
+  ['gtg-pu','gtg-push','gtg-sit'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=d[id];});
+  // Update morning practice banner
+  const hsEl=document.getElementById('gtg-hs');
+  if(hsEl){
+    const hsMap={1:{0:'15 min — box HS + chest-to-wall',1:'15 min — chest-to-wall holds',2:'15 min — attempt back-to-wall',3:'10 min — easy holds'},
+                 2:{0:'15 min — back-to-wall holds',1:'15 min — back-to-wall + shoulder taps',2:'15 min — taps + freestanding attempts',3:'10 min — back-to-wall easy'},
+                 3:{0:'15 min — freestanding attempts',1:'15 min — freestanding attempts',2:'15 min — freestanding attempts',3:'10 min — back-to-wall easy'}};
+    hsEl.textContent=hsMap[curPhase]?.[curWeek]||'15 min handstand work';
+  }
+}
+function setPhase(p,btn){curPhase=p;document.querySelectorAll('.pbtn').forEach(b=>b.classList.remove('on'));btn.classList.add('on');renderPlan();}
+function setWeek(idx,btn){curWeek=idx;document.querySelectorAll('.wbtn').forEach((b,i)=>b.classList.toggle('on',i===idx));renderPlan();}
+function setDay(id,btn){curDay=id;document.querySelectorAll('#plan-dtabs .dtab').forEach(b=>b.classList.remove('on'));btn.classList.add('on');renderPlan();document.getElementById('plan-day-container').scrollIntoView({behavior:'smooth',block:'start'});}
+function toggleSec(hd){const body=hd.nextElementSibling,arr=hd.querySelector('.sec-arr');body.classList.toggle('o');if(arr)arr.classList.toggle('o');}
+
+// ═══ LOG SESSION ═══
+function loadLogDay(){
+  const dayId=document.getElementById('log-day-sel').value,day=DAYS[dayId];
+  curInputs={};
+  const c=document.getElementById('log-exercises');c.innerHTML='';
+  const last=[...sessions].reverse().find(s=>s.day===dayId);
+  const al=document.getElementById('log-alert');
+  if(last){al.style.display='block';document.getElementById('log-alert-text').textContent=`Last ${day.name}: ${last.date} — next weights shown.`;}
+  else al.style.display='none';
+  const sLbls={upper:'Strength',lower:'Lower / Posterior Chain',cali:'Calisthenics',core:'Core',grip:'Grip',cardio:'Conditioning',ruck:'Load Carriage'};
+  let lastType='';
+  day.exercises.forEach(ex=>{
+    if(ex.type!==lastType){const sh=document.createElement('div');sh.style.cssText='font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--dim);font-weight:700;padding:10px 0 5px;border-top:1px solid var(--bdr);margin-top:4px';sh.textContent=sLbls[ex.type]||ex.type;c.appendChild(sh);lastType=ex.type;}
+    const cw=targets[ex.id]?.weight??ex.iw;
+    curInputs[ex.id]=[];
+    const tLbl=ex.tr?`${ex.ts}×${ex.tr} @ ${cw>0?cw+' lbs':'BW'}`:`${ex.ts} sets`;
+    const card=document.createElement('div');card.className='ex-card';
+    card.innerHTML=`<div class="ex-card-hd" onclick="this.nextElementSibling.classList.toggle('o')">
+      <div><div class="ec-name">${ex.name}</div>${ex.note?`<div class="ec-note">${ex.note}</div>`:''}</div>
+      <div style="text-align:right"><div class="ec-target">${tLbl}</div><span class="ec-status st-pend" id="st-${ex.id}">pending</span></div>
+    </div>
+    <div class="ex-card-body">
+      <div id="sets-${ex.id}"></div>
+      <button class="btn" onclick="addSetBtn('${ex.id}','${dayId}')" style="margin-top:8px;font-size:11px;width:100%">+ Add Set</button>
+      <div class="next-box" id="next-${ex.id}" style="display:none">
+        <div class="next-lbl">Next session</div>
+        <div class="next-top">
+          <div><div class="next-val" id="nv-${ex.id}">—</div><div class="next-reason" id="nr-${ex.id}"></div></div>
+          <div class="override-row"><span class="lbl">Override:</span><input type="number" id="ov-${ex.id}" style="width:75px" placeholder="lbs" step="2.5"><button class="btn" onclick="applyOv('${ex.id}')">Set</button></div>
+        </div>
+      </div>
+    </div>`;
+    c.appendChild(card);
+    const sd=document.getElementById('sets-'+ex.id);
+    for(let i=0;i<ex.ts;i++)addSetRowDOM(ex.id,dayId,cw,ex.tr,sd);
+  });
+}
+function addSetRowDOM(exId,dayId,cw,tr,parent){
+  const i=curInputs[exId].length;
+  if(i===0){const h=document.createElement('div');h.className='set-grid';h.style.marginBottom='3px';h.innerHTML='<span class="set-hdr">Set</span><span class="set-hdr">Weight</span><span class="set-hdr">Reps</span><span class="set-hdr">vs</span>';parent.appendChild(h);}
+  curInputs[exId].push({weight:cw,reps:''});
+  const row=document.createElement('div');row.className='set-grid';
+  row.innerHTML=`<span class="set-lbl">S${i+1}</span>
+    <input type="number" class="set-inp" id="w-${exId}-${i}" value="${cw>0?cw:''}" placeholder="${cw>0?cw:'BW'}" step="2.5" inputmode="decimal" onchange="onInput('${exId}','${dayId}')">
+    <input type="number" class="set-inp" id="r-${exId}-${i}" placeholder="${tr||'—'}" step="1" inputmode="numeric" onchange="onInput('${exId}','${dayId}')">
+    <span class="set-res" id="res-${exId}-${i}">—</span>`;
+  parent.appendChild(row);
+}
+function addSetBtn(exId,dayId){const ex=DAYS[dayId].exercises.find(e=>e.id===exId);addSetRowDOM(exId,dayId,targets[exId]?.weight??ex.iw,ex.tr,document.getElementById('sets-'+exId));}
+function onInput(exId,dayId){
+  const ex=DAYS[dayId].exercises.find(e=>e.id===exId),sets=curInputs[exId];
+  for(let i=0;i<sets.length;i++){
+    const wEl=document.getElementById(`w-${exId}-${i}`),rEl=document.getElementById(`r-${exId}-${i}`),resEl=document.getElementById(`res-${exId}-${i}`);
+    if(!wEl)continue;
+    const w=parseFloat(wEl.value)||0,r=rEl?.value!==''?parseInt(rEl?.value):'';
+    sets[i]={weight:w,reps:r};
+    if(r!==''&&ex.tr){const d=r-ex.tr;resEl.className='set-res '+(d>0?'res-over':d===0?'res-ok':'res-un');resEl.textContent=d>0?'+'+d:d===0?'✓':''+d;}
+    else{resEl.textContent='—';resEl.className='set-res';}
+  }
+  const has=sets.some(s=>s.reps!=='');
+  const nb=document.getElementById('next-'+exId),st=document.getElementById('st-'+exId);
+  if(has){
+    nb.style.display='block';
+    const res=calcNext(ex,sets);
+    const nv=document.getElementById('nv-'+exId);
+    document.getElementById('nr-'+exId).textContent=res.reason;
+    nv.textContent=res.weight>0?res.weight+' lbs':'BW';
+    nv.style.color=res.change>0?'var(--gold)':res.change<0?'var(--red)':'var(--p2)';
+    if(res.change>0){st.className='ec-status st-up';st.textContent='↑ go up';}
+    else if(res.change<0){st.className='ec-status st-dn';st.textContent='↓ reduce';}
+    else{st.className='ec-status st-hold';st.textContent='→ hold';}
+  }else{nb.style.display='none';st.className='ec-status st-pend';st.textContent='pending';}
+}
+function applyOv(exId){const v=parseFloat(document.getElementById('ov-'+exId).value);if(!v||isNaN(v))return;const nv=document.getElementById('nv-'+exId);nv.textContent=v+' lbs';nv.style.color='var(--acc)';document.getElementById('nr-'+exId).textContent='manually overridden';}
+function getNextW(exId,dayId){const ov=document.getElementById('ov-'+exId);if(ov&&ov.value&&!isNaN(parseFloat(ov.value)))return parseFloat(ov.value);return calcNext(DAYS[dayId].exercises.find(e=>e.id===exId),curInputs[exId]||[]).weight;}
+function saveSession(){
+  const dayId=document.getElementById('log-day-sel').value,date=document.getElementById('log-date').value||new Date().toLocaleDateString();
+  const sesh={id:Date.now(),day:dayId,date,dayName:DAYS[dayId].name,exercises:[]};
+  DAYS[dayId].exercises.forEach(ex=>{
+    const sets=curInputs[ex.id]||[];
+    if(sets.some(s=>s.reps!==''||s.weight>0)){sesh.exercises.push({id:ex.id,name:ex.name,sets:sets.filter(s=>s.reps!==''||s.weight>0)});targets[ex.id]={weight:getNextW(ex.id,dayId)};}
+  });
+  sessions.push(sesh);saveState();
+  const btn=document.querySelector('#t-log .btn.primary');btn.textContent='Saved ✓';setTimeout(()=>btn.textContent='Save Session',2000);
+  loadLogDay();renderPlan();
+}
+
+// ═══ RECOVERY ═══
+function toggleMob(el){el.classList.toggle('done');el.querySelector('.mob-cb').textContent=el.classList.contains('done')?'✓':'';mobChecked[el.dataset.id]=el.classList.contains('done');}
+function saveRecovery(){
+  const date=document.getElementById('rec-date').value||new Date().toLocaleDateString();
+  const hrs=parseFloat(document.getElementById('sleep-hrs').value)||0,q=parseInt(document.getElementById('sleep-q').value)||0,notes=document.getElementById('rec-notes').value;
+  recLogs.push({date,sleep_hrs:hrs,sleep_quality:q,mob:Object.entries(mobChecked).filter(([,v])=>v).map(([k])=>k),notes});
+  saveState();
+  const btn=document.querySelector('#t-recovery .btn.primary');btn.textContent='Saved ✓';setTimeout(()=>btn.textContent='Save',1500);
+  document.querySelectorAll('.mob-item').forEach(el=>{el.classList.remove('done');el.querySelector('.mob-cb').textContent='';});
+  mobChecked={};['sleep-hrs','sleep-q','rec-notes'].forEach(id=>document.getElementById(id).value='');
+  renderRecHistory();
+}
+function renderRecHistory(){
+  const c=document.getElementById('rec-history');
+  if(!recLogs.length){c.innerHTML='<div style="color:var(--dim);font-size:12px;padding:10px 0">Nothing logged yet.</div>';return;}
+  const lbl={hip:'Hips',tspine:'T-Spine',shoulder:'Shoulders',hamstring:'Posterior',knee:'Knee VMO',wrists:'Wrists',swim_mob:'Swim Shoulder'};
+  c.innerHTML=[...recLogs].reverse().slice(0,10).map(r=>{
+    const sc=r.sleep_hrs>=8?'var(--p1)':r.sleep_hrs>=7?'var(--p2)':'var(--red)';
+    return`<div class="hist-item"><div class="hist-date">${r.date}</div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;font-size:12px;margin-bottom:5px">
+        <span>Sleep: <b style="color:${sc}">${r.sleep_hrs}h</b></span>
+        <span>Quality: <b style="color:var(--acc)">${r.sleep_quality}/10</b></span>
+        ${r.notes?`<span style="color:var(--dim)">${r.notes}</span>`:''}
+      </div>
+      <div class="hist-tags">${(r.mob||[]).map(m=>`<span class="htag">${lbl[m]||m}</span>`).join('')}</div>
+    </div>`;
+  }).join('');
+}
+
+// ═══ NUTRITION — SIMPLIFIED ═══
+function addFoodRow(){
+  const i=foodRows.length;foodRows.push({name:'',kcal:'',pro:''});
+  const row=document.createElement('div');row.className='food-row';row.id='fr-'+i;
+  row.innerHTML=`
+    <input type="text" placeholder="Meal / food (use MFP to get numbers)" onchange="foodRows[${i}].name=this.value" style="font-size:12px">
+    <input type="number" placeholder="0" onchange="foodRows[${i}].kcal=this.value;updateTotals()" style="text-align:center;font-size:13px" inputmode="decimal">
+    <input type="number" placeholder="0" onchange="foodRows[${i}].pro=this.value;updateTotals()" style="text-align:center;font-size:13px" inputmode="decimal">
+    <button class="btn" onclick="document.getElementById('fr-${i}').remove();foodRows[${i}]={};updateTotals();" style="font-size:11px;padding:7px 6px">✕</button>`;
+  document.getElementById('food-rows').appendChild(row);
+}
+function updateTotals(){
+  let k=0,p=0;
+  foodRows.forEach(r=>{k+=parseFloat(r.kcal)||0;p+=parseFloat(r.pro)||0;});
+  document.getElementById('n-kcal').textContent=Math.round(k);
+  document.getElementById('n-pro').textContent=Math.round(p);
+  const setPB=(id,v,t)=>{const el=document.getElementById(id),pct=Math.min(v/t*100,100);el.style.width=pct+'%';el.className='prog-fill '+(pct>=100?'pf-over':pct>=80?'pf-ok':'pf-low');};
+  setPB('pb-kcal',k,3200);setPB('pb-pro',p,175);
+}
+function saveNutrition(){
+  const date=document.getElementById('nut-date').value||new Date().toLocaleDateString();
+  let k=0,p=0;foodRows.forEach(r=>{k+=parseFloat(r.kcal)||0;p+=parseFloat(r.pro)||0;});
+  nutLogs.push({date,kcal:Math.round(k),pro:Math.round(p)});
+  saveState();
+  const btn=document.querySelector('#t-nutrition .btn.primary');btn.textContent='Saved ✓';setTimeout(()=>btn.textContent='Save Day',1500);
+  document.getElementById('food-rows').innerHTML='';foodRows=[];updateTotals();
+  renderNutHistory();
+}
+function renderNutHistory(){
+  const c=document.getElementById('nut-history');
+  if(!nutLogs.length){c.innerHTML='<div style="color:var(--dim);font-size:12px;padding:10px 0">Nothing logged yet.</div>';return;}
+  c.innerHTML=[...nutLogs].reverse().slice(0,14).map(n=>{
+    const kc=n.kcal/3200,pc=n.pro/175;
+    const col=v=>v>=0.95&&v<=1.1?'var(--p1)':v>=0.8?'var(--p2)':'var(--red)';
+    return`<div class="nut-log-item"><div class="hist-date">${n.date}</div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;font-size:13px">
+        <span style="color:${col(kc)}">${n.kcal} kcal</span>
+        <span style="color:${col(pc)}">${n.pro}g protein</span>
+      </div></div>`;
+  }).join('');
+}
+
+// ═══ HISTORY + NEXT SESSION ═══
+function renderHistory(){
+  const f=document.getElementById('hist-filter').value,c=document.getElementById('history-container');
+  const list=f==='all'?sessions:sessions.filter(s=>s.day===f);
+  if(!list.length){c.innerHTML='<div style="color:var(--dim);font-size:12px;padding:12px 0">No sessions logged yet.</div>';return;}
+  c.innerHTML=[...list].reverse().map(s=>`<div class="hist-item">
+    <div class="hist-date">${s.date} — ${s.dayName}</div>
+    ${s.exercises.map(ex=>`<div style="margin-bottom:6px"><div class="hist-name">${ex.name}</div><div class="hist-tags">${ex.sets.map((set,i)=>`<span class="htag">S${i+1}: ${set.weight>0?set.weight+'lb':'BW'}×${set.reps||'—'}</span>`).join('')}</div></div>`).join('')}
+  </div>`).join('');
+}
+function renderTargets(){
+  const c=document.getElementById('targets-container');let html='';
+  Object.entries(DAYS).forEach(([dayId,day])=>{
+    const w=day.exercises.filter(ex=>ex.iw>0);if(!w.length)return;
+    html+=`<div class="sec-hd2">${day.name}</div><div class="tgt-grid">`;
+    w.forEach(ex=>{
+      const cur=targets[ex.id]?.weight??ex.iw;
+      html+=`<div class="tgt-card"><div class="tgt-lbl">${ex.name}</div>
+        <div style="display:flex;align-items:baseline;gap:5px"><span class="tgt-val">${cur}</span><span style="font-size:10px;color:var(--acc)">lbs</span></div>
+        <div class="tgt-sub">${ex.ts}×${ex.tr||'?'}</div>
+        <div style="display:flex;gap:6px;margin-top:8px">
+          <input type="number" placeholder="${cur}" step="2.5" id="mt-${ex.id}" style="width:65px;font-size:12px" inputmode="decimal">
+          <button class="btn" style="font-size:10px;padding:6px 9px" onclick="manualTarget('${ex.id}')">Set</button>
+        </div></div>`;
+    });html+='</div>';
+  });
+  if(!html)html='<div style="color:var(--dim);font-size:12px;padding:12px 0">Log a session to populate next weights.</div>';
+  c.innerHTML=html;
+}
+function manualTarget(exId){const v=parseFloat(document.getElementById('mt-'+exId).value);if(!v||isNaN(v))return;targets[exId]={weight:v};saveState();renderTargets();renderPlan();}
+function clearAll(){if(!confirm('Clear ALL data? Cannot be undone.'))return;sessions=[];targets={};nutLogs=[];recLogs=[];mobChecked={};initT();saveState();renderHistory();renderTargets();renderNutHistory();renderRecHistory();loadLogDay();}
+
+// ═══ TABS ═══
+function showTab(name,btn){
+  document.querySelectorAll('.pnl').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.bntab').forEach(b=>b.classList.remove('on'));
+  document.getElementById('t-'+name).classList.add('on');btn.classList.add('on');
+  if(name==='history')renderHistory();if(name==='targets')renderTargets();
+  if(name==='recovery')renderRecHistory();if(name==='nutrition')renderNutHistory();
+  if(name==='log')loadLogDay();
+  window.scrollTo(0,0);
+}
+
+// ═══ INIT ═══
+const now=new Date(),ds=(now.getMonth()+1)+'/'+now.getDate()+'/'+now.getFullYear();
+document.getElementById('log-date').value=ds;document.getElementById('rec-date').value=ds;document.getElementById('nut-date').value=ds;
+loadState();renderPlan();loadLogDay();addFoodRow();
+
+// YouTube demo function
+function demo(exName){
+  const q={'Bench Press':'how to bench press proper form',
+    'Barbell Row':'barbell row proper form technique',
+    'Barbell OHP':'barbell overhead press form technique',
+    'Pull-ups (dead hang)':'dead hang pull up proper form',
+    'Dips':'dips proper form chest tricep',
+    'Face Pulls':'face pull cable proper form',
+    'Dead Hangs':'dead hang grip training',
+    'Plate Pinch':'plate pinch grip training',
+    'EZ Bar Curls':'ez bar curl proper form',
+    'Squat':'barbell back squat proper form depth',
+    'Deadlift':'conventional deadlift proper form technique',
+    'Bulgarian Split Squat':'bulgarian split squat proper form',
+    'Calf Raises':'standing calf raise proper form',
+    'Hanging Leg Raises':'hanging leg raise proper form abs',
+    'Hanging Leg Raises / T2B':'toes to bar hanging leg raise progression',
+    'Ab Wheel / Dragon Flag':'ab wheel rollout dragon flag progression',
+    'Pallof Press':'pallof press anti rotation core',
+    'Copenhagen Plank':'copenhagen plank proper form',
+    'L-Sit Hold':'l-sit hold progression tutorial',
+    'Hollow Body Hold':'hollow body hold progression gymnastics',
+    'Dead Bug':'dead bug exercise proper form core',
+    'Side Plank':'side plank proper form obliques',
+    'Incline Bench':'incline barbell bench press form',
+    'Lat Pulldown (wide)':'wide grip lat pulldown proper form',
+    'DB Shoulder Press':'dumbbell shoulder press seated form',
+    'Lateral Raises':'lateral raise proper form side delt',
+    'Cable Curls':'cable curl proper form bicep',
+    'Skull Crushers':'skull crusher ez bar tricep form',
+    'Rear Delt Machine':'rear delt fly machine form',
+    'Romanian DL':'romanian deadlift rdl proper form',
+    'Hip Thrust':'barbell hip thrust glutes form',
+    'Push-ups':'push up proper form tutorial',
+    'Hollow Body Rock':'hollow body rock gymnastics tutorial',
+    'Side Plank + Hip Raise':'side plank hip raise form',
+    'Neck Extension (weighted)':'weighted neck extension exercise',
+    'Zone 2 Run':'zone 2 training heart rate running',
+    'Wrist Roller':'wrist roller exercise forearm',
+    'Farmer Carries':'farmer carry proper form grip',
+    'Ruck':'rucking proper form backpacking',
+    'Towel Pull-ups':'towel pull up grip training',
+    'Scapular Pull-ups':'scapular pull ups form tutorial',
+    'Wide-Grip Pull-ups':'wide grip pull up form',
+    'Neutral-Grip Pull-ups':'neutral grip pull up form',
+    'Front Lever Hold':'front lever progression tutorial',
+    'Planche Lean / Tuck Planche':'planche lean tuck planche progression',
+    'Handstand Practice':'chest to wall handstand hold beginner form tutorial',
+    'Wrist Prep Circuit':'wrist warm up routine for handstands strength training',
+    'Skin-the-Cat':'skin the cat bar exercise tutorial',
+    'TKE (band)':'terminal knee extension band VMO',
+    'Couch Stretch':'couch stretch hip flexor tutorial',
+    'Deep Lunge Hold':'deep lunge hip flexor stretch',
+    'Pigeon Stretch':'pigeon stretch hip mobility',
+    'Standing Hamstring':'standing hamstring stretch',
+    'Foam Roller T-Spine':'thoracic spine foam roller extension',
+    'Shoulder Cross-Body':'cross body shoulder stretch',
+    'Swimmers Stretch':'swimmers stretch shoulder',
+    'Forearm Flexors':'forearm flexor stretch wrist',
+    'Forearm Extensors':'forearm extensor stretch wrist',
+    'Wrist Circles':'wrist mobility circles warm up',
+    'Swim — Freestyle':'freestyle swimming technique beginner'
+  };
+  const query=q[exName]||exName+' exercise form tutorial';
+  window.open('https://www.youtube.com/results?search_query='+encodeURIComponent(query),'_blank');
+}
+
+</script>
+</body>
+</html>
